@@ -8,7 +8,8 @@ if (!url || !key)
     "A Supabase URL and public key are required for a production catalog build."
   );
 const client = createClient(url, key, {
-  auth: { persistSession: false, autoRefreshToken: false }
+  auth: { persistSession: false, autoRefreshToken: false },
+  global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20000) }) }
 });
 // One nested query per 500 temples. Never use a service key during a Pages build.
 const rows = await readAll(
@@ -17,6 +18,8 @@ const rows = await readAll(
   "*,temple_photos(*),temple_transit(*),temple_services(*),temple_social_links(*),temple_clergy(*),temple_sources(*),temple_schedule_entries(*)",
   (q) => q.eq("status", "PUBLISHED")
 );
+if (rows.length === 0)
+  throw new Error("Supabase returned no published temples; keeping the existing catalog.");
 const temples = rows.map((r) => ({
   ...r.details,
   id: r.id,
