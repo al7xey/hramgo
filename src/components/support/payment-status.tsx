@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { LiquidGlassCard } from "@/components/ui/liquid-glass-card";
 
-export function PaymentStatus() {
+export function PaymentStatus({ hosted = false }: { hosted?: boolean }) {
   const params = useSearchParams();
   const requestId = params.get("payment");
   const [result, setResult] = useState<{
@@ -14,7 +14,7 @@ export function PaymentStatus() {
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (!requestId) return;
+    if (!requestId || hosted) return;
     const controller = new AbortController();
     let cancelled = false;
     setBusy(true);
@@ -50,8 +50,21 @@ export function PaymentStatus() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [requestId, retry]);
+  }, [hosted, requestId, retry]);
   if (!requestId) return null;
+  if (hosted)
+    return (
+      <LiquidGlassCard className="grid gap-3 p-5" role="status">
+        <h2 className="text-xl font-semibold">Платёж по прежней форме</h2>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Проверьте статус в ЮKassa или обратитесь в поддержку. Не платите
+          повторно, пока не узнали статус предыдущей операции.
+        </p>
+        <a className="text-primary underline" href="/legal/payment-and-refund/">
+          Как связаться с поддержкой
+        </a>
+      </LiquidGlassCard>
+    );
   const paid = result?.status === "succeeded";
   const canceled = result?.status === "canceled";
   return (

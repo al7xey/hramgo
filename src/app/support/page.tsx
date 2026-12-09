@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { LiquidGlassCard } from "@/components/ui/liquid-glass-card";
 import { SupportPaymentForm } from "@/components/support/support-payment-form";
 import { PaymentStatus } from "@/components/support/payment-status";
+import { hostedSupportUrl } from "@/lib/support/config";
+
 export const metadata: Metadata = {
   title: "Поддержать HramGo",
   description:
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/support/" }
 };
 export default function SupportPage() {
+  const paymentUrl = hostedSupportUrl();
   return (
     <div className="mx-auto grid max-w-3xl gap-5">
       <div>
@@ -23,17 +26,38 @@ export default function SupportPage() {
         </p>
       </div>
       <Suspense fallback={null}>
-        <PaymentStatus />
+        <PaymentStatus hosted={Boolean(paymentUrl)} />
       </Suspense>
       <LiquidGlassCard className="grid gap-4 p-5">
         <h2 className="text-xl font-semibold">Добровольная поддержка</h2>
-        <SupportPaymentForm />
+        {paymentUrl ? (
+          <div className="grid gap-3">
+            <p className="text-sm leading-6 text-muted-foreground">
+              Сумму вы укажете на защищённой странице ЮKassa. HramGo не
+              запрашивает платёжные данные.
+            </p>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Перед оплатой ознакомьтесь с условиями поддержки и политикой
+              обработки данных.
+            </p>
+            <a
+              className="inline-flex min-h-11 w-fit items-center font-semibold text-primary underline"
+              href={paymentUrl}
+              rel="noreferrer"
+            >
+              Поддержать через ЮKassa
+            </a>
+          </div>
+        ) : (
+          <SupportPaymentForm />
+        )}
       </LiquidGlassCard>
       <LiquidGlassCard className="grid gap-3 p-5">
         <h2 className="text-xl font-semibold">Перед оплатой</h2>
         <p className="text-sm leading-6 text-muted-foreground">
-          Выберите сумму и перейдите на страницу ЮKassa. Доступны банковские
-          карты, СБП и другие способы, которые предлагает платёжный сервис.
+          {paymentUrl
+            ? "Перейдите на страницу ЮKassa и укажите сумму. Способы оплаты покажет ЮKassa."
+            : "Выберите сумму и перейдите на страницу ЮKassa. Доступны банковские карты, СБП и другие способы, которые предлагает платёжный сервис."}
           Поддержка добровольная и не даёт платного доступа к каталогу.
         </p>
         <div className="flex flex-wrap gap-3 text-sm text-primary underline">
@@ -42,6 +66,12 @@ export default function SupportPage() {
             href="/legal/support-terms/"
           >
             Условия поддержки
+          </Link>
+          <Link
+            className="inline-flex min-h-11 items-center"
+            href="/legal/privacy/"
+          >
+            Политика обработки данных
           </Link>
           <Link
             className="inline-flex min-h-11 items-center"
