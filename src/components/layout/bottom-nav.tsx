@@ -277,7 +277,11 @@ export function BottomNav() {
         if (!gesture.current?.moved) finish(event, true);
       }}
       onPointerCancel={(event) => finish(event, true)}
-      onLostPointerCapture={(event) => finish(event, true)}
+      onLostPointerCapture={(event) => {
+        // Touch starts with implicit capture on the icon. Moving capture to
+        // the dock releases the icon, but must not end the dock gesture.
+        if (event.target === event.currentTarget) finish(event, true);
+      }}
       onClickCapture={(event) => {
         if (suppressClick.current && event.detail > 0) event.preventDefault();
       }}
