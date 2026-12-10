@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Map, Sunrise, Sunset } from "lucide-react";
+import {
+  CalendarDays,
+  HeartHandshake,
+  Map,
+  Sunrise,
+  Sunset
+} from "lucide-react";
 import { readCatalog } from "@/features/temples/repository";
 import { regularServices } from "@/features/temples/schedules";
 import { TempleSearchBar } from "@/components/temples/temple-search-bar";
@@ -72,8 +78,7 @@ export default async function HomePage() {
   ).length;
   return (
     <div className="mx-auto grid max-w-5xl gap-7 md:gap-10">
-      <section className="rounded-3xl border border-card-border bg-card px-4 py-6 sm:px-7 md:p-9">
-        <p className="section-kicker">Православные храмы</p>
+      <section className="rounded-[32px] border border-card-border bg-card px-4 py-6 sm:px-7 md:p-9">
         <h1 className="page-title">Найдите храм в Москве</h1>
         <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground md:text-base">
           Найдите ближайший храм, посмотрите расписание и постройте маршрут.
@@ -104,7 +109,7 @@ export default async function HomePage() {
           {serviceGroups.map(({ title, kind, icon: Icon, times }) => (
             <section
               key={kind}
-              className="rounded-2xl border border-card-border bg-card px-3 py-3 sm:px-4"
+              className="rounded-3xl border border-card-border bg-card px-3 py-3 sm:px-4"
             >
               <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
                 <Icon className="size-4 text-primary" aria-hidden />
@@ -139,6 +144,25 @@ export default async function HomePage() {
           В праздники время службы может меняться. Перед поездкой сверьте
           расписание с источником в карточке храма.
         </p>
+      </section>
+      <section
+        id="support-project"
+        className="grid gap-5 rounded-[32px] border border-card-border bg-primary-soft p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center md:p-8"
+        aria-labelledby="support-project-title"
+      >
+        <div>
+          <HeartHandshake className="mb-3 size-8 text-primary" aria-hidden />
+          <h2 id="support-project-title" className="section-title">
+            Поддержать проект
+          </h2>
+          <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground md:text-base">
+            HramGo бесплатный для всех. Ваша поддержка помогает обновлять
+            расписания, проверять сведения о храмах и развивать карту.
+          </p>
+        </div>
+        <Button asChild size="lg" className="w-full sm:w-auto">
+          <Link href="/support/">Поддержать HramGo</Link>
+        </Button>
       </section>
       <section
         className="grid items-start gap-3 border-t border-card-border pt-5 md:grid-cols-[1fr_auto]"

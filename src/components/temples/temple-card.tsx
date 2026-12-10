@@ -11,13 +11,15 @@ export function TempleCard({
   service: selectedService,
   returnTo,
   onOpen,
-  selected = false
+  selected = false,
+  eager = false
 }: {
   temple: TempleCardView;
   service?: ScheduleEntry;
   returnTo?: string;
   onOpen?: () => void;
   selected?: boolean;
+  eager?: boolean;
 }) {
   const photo = temple.photos[0];
   const next = !selectedService
@@ -31,17 +33,19 @@ export function TempleCard({
     <article>
       <Link
         href={href}
+        prefetch={false}
         onClick={onOpen}
         aria-label={`Открыть храм: ${temple.name}`}
-        className={`temple-result grid h-full grid-cols-[76px_minmax(0,1fr)] items-start gap-3 rounded-2xl border bg-card p-3 sm:grid-cols-[100px_minmax(0,1fr)] ${selected ? "border-primary ring-1 ring-primary" : "border-card-border"}`}
+        className={`temple-result grid h-full grid-cols-[76px_minmax(0,1fr)] items-start gap-3 rounded-3xl border bg-card p-3 sm:grid-cols-[100px_minmax(0,1fr)] ${selected ? "border-primary ring-1 ring-primary" : "border-card-border"}`}
       >
-        <div className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+        <div className="relative aspect-square overflow-hidden rounded-[18px] bg-muted">
           {photo ? (
             <TemplePhoto
               src={photo.imageUrl}
               alt=""
               className="absolute inset-0"
               decorative
+              eager={eager}
             />
           ) : (
             <div className="grid h-full place-items-center text-primary">

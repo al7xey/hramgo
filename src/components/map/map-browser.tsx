@@ -82,7 +82,6 @@ export function MapBrowser() {
     <div className="grid min-w-0 gap-4">
       <header className="grid min-w-0 gap-3">
         <div>
-          <p className="section-kicker">Карта</p>
           <h1 className="page-title">Храмы на карте</h1>
         </div>
         <div className="grid w-full max-w-[44rem] min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
@@ -119,7 +118,7 @@ export function MapBrowser() {
       {error ? (
         <div
           role="alert"
-          className="grid justify-items-start gap-3 rounded-2xl border border-card-border bg-card p-5"
+          className="grid justify-items-start gap-3 rounded-3xl border border-card-border bg-card p-5"
         >
           <p>Не удалось загрузить храмы. Попробуйте ещё раз.</p>
           <Button
@@ -136,10 +135,10 @@ export function MapBrowser() {
         <div
           aria-busy="true"
           aria-hidden="true"
-          className="h-[min(56svh,420px)] min-h-[300px] rounded-2xl border border-card-border bg-muted md:h-[500px]"
+          className="h-[min(56svh,420px)] min-h-[300px] rounded-3xl border border-card-border bg-muted md:h-[500px]"
         />
       ) : !temples.length ? (
-        <section className="grid justify-items-start gap-3 rounded-2xl border border-card-border bg-card p-5">
+        <section className="grid justify-items-start gap-3 rounded-3xl border border-card-border bg-card p-5">
           <SearchX className="size-5 text-primary" aria-hidden />
           <h2 className="text-lg font-semibold">Храмы на карте не найдены</h2>
           <p className="text-sm text-muted-foreground">
@@ -168,7 +167,7 @@ export function MapBrowser() {
           />
           <section
             aria-label="Храмы на карте списком"
-            className="hidden max-h-[600px] min-w-0 gap-2 overflow-y-auto rounded-2xl border border-card-border bg-card p-3 xl:grid"
+            className="hidden max-h-[600px] min-w-0 gap-2 overflow-y-auto rounded-3xl border border-card-border bg-card p-3 xl:grid"
           >
             <h2 className="px-2 pt-1 text-sm font-semibold">Найденные храмы</h2>
             {ordered.slice(0, limit).map((t) => (

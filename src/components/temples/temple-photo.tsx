@@ -12,7 +12,8 @@ export function TemplePhoto({
   className,
   imageClassName,
   priority = false,
-  decorative = false
+  decorative = false,
+  eager = false
 }: {
   src?: string | null;
   alt: string;
@@ -20,6 +21,7 @@ export function TemplePhoto({
   imageClassName?: string;
   priority?: boolean;
   decorative?: boolean;
+  eager?: boolean;
 }) {
   const preferredSrc = useMemo(
     () => getHigherQualityImageUrl(src, priority),
@@ -39,8 +41,8 @@ export function TemplePhoto({
         <img
           src={currentSrc}
           alt={alt}
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
+          loading={priority || eager ? "eager" : "lazy"}
+          fetchPriority={priority || eager ? "high" : "auto"}
           decoding="async"
           draggable={false}
           className={cn("h-full w-full object-cover", imageClassName)}

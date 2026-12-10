@@ -82,6 +82,14 @@ if (
   !home.includes("Вечернее богослужение в 18:00")
 )
   throw new Error("Separate quick-service section is missing");
+const catalogPage = await readFile("out/temples/index.html", "utf8");
+if (
+  !catalogPage.includes('id="catalog-first-paint"') ||
+  !catalogPage.includes('aria-label="Открыть храм:')
+)
+  throw new Error("Initial catalog cards must be visible in the static HTML");
+if (!home.includes('id="support-project"'))
+  throw new Error("Homepage support section is missing");
 const sources = await readFile("out/sources/index.html", "utf8");
 if (!sources.includes("Wikidata (CC0)"))
   throw new Error("Missing transit source attribution");

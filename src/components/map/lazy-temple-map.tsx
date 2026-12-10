@@ -50,7 +50,7 @@ export function LazyTempleMap(props: TempleMapProps) {
         <Component {...props} />
       ) : (
         <div
-          className="grid h-[min(56svh,420px)] min-h-[300px] place-items-center rounded-2xl border border-card-border bg-muted p-5 text-center md:h-[500px]"
+          className="grid h-[min(56svh,420px)] min-h-[300px] place-items-center rounded-3xl border border-card-border bg-muted p-5 text-center md:h-[500px]"
           role={error ? "alert" : "status"}
         >
           {error ? (

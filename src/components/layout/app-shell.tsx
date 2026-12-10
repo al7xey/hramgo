@@ -4,7 +4,7 @@ import { LegalFooter } from "@/components/layout/legal-footer";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen pb-[calc(64px+env(safe-area-inset-bottom,0px))] md:pb-0">
+    <div className="min-h-screen pb-[calc(82px+env(safe-area-inset-bottom,0px))] md:pb-0">
       <a href="#main-content" className="skip-link">
         К содержимому
       </a>

@@ -17,7 +17,6 @@ export default function SupportPage() {
   return (
     <article className="mx-auto grid w-full max-w-[46rem] gap-5 py-3 md:gap-8 md:py-7">
       <header className="border-b border-card-border pb-5">
-        <p className="section-kicker">О проекте</p>
         <h1 className="page-title">Поддержать HramGo</h1>
         <p className="mt-3 max-w-[62ch] leading-7 text-muted-foreground">
           HramGo бесплатный для всех. Если каталог вам полезен, можно

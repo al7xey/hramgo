@@ -404,7 +404,7 @@ export const TempleMap = memo(function TempleMap({
         : "");
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl border border-card-border bg-card">
+    <div className="min-w-0 overflow-hidden rounded-3xl border border-card-border bg-card">
       {mapReady && (
         <div className="px-2 pt-2">
           <div className="flex flex-wrap items-center gap-2">
