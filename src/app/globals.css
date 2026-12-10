@@ -269,12 +269,16 @@ body {
   }
 }
 
-.catalog-fallback-loading {
+.catalog-initial-loading {
   display: none;
 }
-html[data-catalog-filtered] .catalog-fallback-preview {
+html[data-catalog-filtered]
+  #catalog-first-paint:not([data-search-ready])
+  .catalog-results {
   display: none;
 }
-html[data-catalog-filtered] .catalog-fallback-loading {
+html[data-catalog-filtered]
+  #catalog-first-paint:not([data-search-ready])
+  .catalog-initial-loading {
   display: block;
 }

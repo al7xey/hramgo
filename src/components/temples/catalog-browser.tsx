@@ -1,5 +1,12 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import { useSearchParams } from "next/navigation";
 import { Map, MapPinned } from "lucide-react";
 import { TempleSearchBar } from "./temple-search-bar";
@@ -18,6 +25,12 @@ import { matchingServices, hasWorshipFilter } from "@/features/temples/worship";
 import { templeSearchSchema } from "@/features/temples/validation";
 import { filterableParishServiceKinds } from "@/features/temples/parish-services";
 import type { TempleCardView, TempleView } from "@/features/temples/types";
+function CatalogQuery({ onChange }: { onChange: (value: string) => void }) {
+  const key = useSearchParams().toString();
+  useLayoutEffect(() => onChange(key), [key, onChange]);
+  return null;
+}
+
 export function CatalogBrowser({
   initialTemples,
   initialCount
@@ -25,8 +38,9 @@ export function CatalogBrowser({
   initialTemples: TempleCardView[];
   initialCount: number;
 }) {
-  const params = useSearchParams(),
-    key = params.toString();
+  const [queryKey, setQueryKey] = useState<string | null>(null);
+  const key = queryKey ?? "";
+  const params = useMemo(() => new URLSearchParams(key), [key]);
   const [temples, setTemples] = useState<TempleView[]>([]);
   const [error, setError] = useState(false),
     [loading, setLoading] = useState(true);
@@ -105,7 +119,14 @@ export function CatalogBrowser({
     return () => observer.disconnect();
   }, [limit, loading, results.length]);
   return (
-    <div className="grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+    <div
+      id="catalog-first-paint"
+      data-search-ready={queryKey !== null ? "" : undefined}
+      className="grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]"
+    >
+      <Suspense fallback={null}>
+        <CatalogQuery onChange={setQueryKey} />
+      </Suspense>
       <aside className="grid min-w-0 gap-3 lg:sticky lg:top-20 lg:self-start">
         <div>
           <h1 className="page-title">Храмы Москвы</h1>
@@ -138,7 +159,7 @@ export function CatalogBrowser({
         <ActiveFilters input={input} parameters={key} />
       </aside>
       <section
-        className="grid min-w-0 content-start gap-3 lg:gap-4"
+        className="catalog-results grid min-w-0 content-start gap-3 lg:gap-4"
         aria-label="Результаты поиска"
       >
         {hasWorshipFilter(input) &&
@@ -271,6 +292,14 @@ export function CatalogBrowser({
           </>
         )}
       </section>
+      {queryKey === null && (
+        <p
+          className="catalog-initial-loading text-sm text-muted-foreground"
+          role="status"
+        >
+          Загрузка результатов…
+        </p>
+      )}
     </div>
   );
 }
