@@ -6,15 +6,11 @@ import { getParishServiceLabel } from "@/features/temples/parish-services";
 import { worshipLabels } from "@/features/temples/worship";
 import type { TempleSearchInput } from "@/features/temples/types";
 
-export function ActiveFilters({
-  input,
-  parameters,
+export function getActiveFilters(
+  input: TempleSearchInput,
+  parameters: string,
   basePath = "/temples/"
-}: {
-  input: TempleSearchInput;
-  parameters: string;
-  basePath?: string;
-}) {
+) {
   const chips: { id: string; label: string; href: string }[] = [];
   function add(key: string, label: string, value?: string, group = [key]) {
     const next = new URLSearchParams(parameters);
@@ -90,7 +86,10 @@ export function ActiveFilters({
   for (const [key, label] of [
     ["hasSchedule", "Есть расписание"],
     ["hasPhotos", "Есть фото"],
-    ["hasWebsite", "Есть сайт"]
+    ["hasWebsite", "Есть сайт"],
+    ["sundaySchool", "Воскресная школа"],
+    ["childFriendly", "Можно с детьми"],
+    ["hasParking", "Есть парковка"]
   ] as const)
     if (input[key]) add(key, label);
   if (input.latitude != null && input.longitude != null)
@@ -100,32 +99,55 @@ export function ActiveFilters({
       "radiusKm",
       "sort"
     ]);
+  return chips;
+}
+
+export function ActiveFilters({
+  input,
+  parameters,
+  basePath = "/temples/"
+}: {
+  input: TempleSearchInput;
+  parameters: string;
+  basePath?: string;
+}) {
+  const chips = getActiveFilters(input, parameters, basePath);
   if (!chips.length) return null;
   return (
-    <div className="grid gap-2" aria-label="Активные фильтры">
-      <ul className="flex flex-wrap gap-2">
+    <div className="min-w-0" aria-label="Активные фильтры">
+      <ul
+        className="flex gap-2 overflow-x-auto py-1 lg:flex-wrap"
+        tabIndex={0}
+        aria-label="Список активных фильтров"
+      >
         {chips.map((chip) => (
-          <li key={chip.id}>
+          <li key={chip.id} className="shrink-0 lg:shrink">
             <Link
-              className="inline-flex min-h-11 items-center gap-2 rounded-[18px] border border-primary/20 bg-primary-soft px-3 text-sm text-primary"
+              className="inline-flex min-h-11 max-w-[16rem] items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3 text-sm text-primary"
               href={chip.href}
               aria-label={"Убрать фильтр: " + chip.label}
             >
-              {chip.label}
+              <span className="truncate">{chip.label}</span>
               <X className="size-4 shrink-0" aria-hidden />
             </Link>
           </li>
         ))}
+        {chips.length > 1 && (
+          <li className="shrink-0">
+            <Link
+              className="inline-flex min-h-11 items-center whitespace-nowrap px-2 text-sm text-primary underline"
+              href={
+                basePath +
+                (input.query
+                  ? "?" + new URLSearchParams({ query: input.query })
+                  : "")
+              }
+            >
+              Сбросить фильтры
+            </Link>
+          </li>
+        )}
       </ul>
-      <Link
-        className="inline-flex min-h-11 w-fit items-center text-sm text-primary underline"
-        href={
-          basePath +
-          (input.query ? "?" + new URLSearchParams({ query: input.query }) : "")
-        }
-      >
-        Сбросить фильтры
-      </Link>
     </div>
   );
 }

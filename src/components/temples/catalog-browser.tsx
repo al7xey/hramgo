@@ -5,7 +5,7 @@ import { MapPinned } from "lucide-react";
 import { TempleSearchBar } from "./temple-search-bar";
 import { WorshipFilters } from "./worship-filters";
 import { NearbyButton } from "./nearby-button";
-import { ActiveFilters } from "./active-filters";
+import { ActiveFilters, getActiveFilters } from "./active-filters";
 import { readListView, saveListView } from "@/features/temples/view-state";
 import Link from "next/link";
 import { TempleCard } from "./temple-card";
@@ -93,62 +93,61 @@ export function CatalogBrowser() {
     return () => observer.disconnect();
   }, [limit, loading, results.length]);
   return (
-    <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
-      <aside className="grid gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
-        <div>
-          <h1 className="page-title">Поиск храмов Москвы</h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Ищите по названию, адресу, метро, МЦД, ветке метро, расписанию и
-            приходской деятельности.
-          </p>
+    <div className="grid gap-3 lg:gap-5 lg:grid-cols-[320px_1fr]">
+      <aside className="grid min-w-0 gap-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+        <h1 className="page-title mb-1">Поиск храмов Москвы</h1>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 lg:grid-cols-1">
+          <TempleSearchBar
+            key={input.query ?? ""}
+            defaultValue={input.query}
+            parameters={key}
+            toolbar
+          />
+          <WorshipFilters
+            key={"filters:" + key}
+            input={input}
+            activeCount={getActiveFilters(input, key).length}
+            serviceKinds={filterableParishServiceKinds}
+            districts={
+              temples.filter((t) => t.district).length >= temples.length * 0.5
+                ? [
+                    ...new Set(
+                      temples
+                        .map((t) => t.district)
+                        .filter((v): v is string => Boolean(v))
+                    )
+                  ].sort()
+                : []
+            }
+          />
         </div>
-        <TempleSearchBar
-          key={key}
-          defaultValue={input.query}
-          parameters={key}
-        />
-        <NearbyButton />
+        <NearbyButton compact />
         <ActiveFilters input={input} parameters={key} />
-        <WorshipFilters
-          key={"filters:" + key}
-          input={input}
-          serviceKinds={filterableParishServiceKinds}
-          districts={
-            temples.filter((t) => t.district).length >= temples.length * 0.5
-              ? [
-                  ...new Set(
-                    temples
-                      .map((t) => t.district)
-                      .filter((v): v is string => Boolean(v))
-                  )
-                ].sort()
-              : []
-          }
-        />
       </aside>
       <section
-        className="grid content-start gap-4"
+        className="grid min-w-0 content-start gap-3 lg:gap-4"
         aria-label="Результаты поиска"
       >
-        {(input.scheduleMode === "regular" ||
-          input.liturgyTime ||
-          input.eveningTime) && (
-          <div className="rounded-[22px] border border-card-border bg-primary-soft p-4 text-sm">
-            <p className="font-semibold">Обычное расписание богослужений</p>
-            <p className="mt-1 text-muted-foreground">
-              {input.worship === "evening" || input.eveningTime
-                ? "Вечерняя служба"
-                : input.worship === "liturgy" || input.liturgyTime
-                  ? "Литургия"
-                  : "Недельное расписание"}
-              {input.timeFrom || input.eveningTime || input.liturgyTime
-                ? ` · ${input.timeFrom ?? input.eveningTime ?? input.liturgyTime}`
-                : ""}
-              . Справочные сведения отмечены в карточках храмов. В праздники
-              расписание может меняться.
-            </p>
-          </div>
-        )}
+        {hasWorshipFilter(input) &&
+          (input.scheduleMode === "regular" ||
+            input.liturgyTime ||
+            input.eveningTime) && (
+            <div className="rounded-[22px] border border-card-border bg-primary-soft p-4 text-sm">
+              <p className="font-semibold">Обычное расписание богослужений</p>
+              <p className="mt-1 text-muted-foreground">
+                {input.worship === "evening" || input.eveningTime
+                  ? "Вечерняя служба"
+                  : input.worship === "liturgy" || input.liturgyTime
+                    ? "Литургия"
+                    : "Недельное расписание"}
+                {input.timeFrom || input.eveningTime || input.liturgyTime
+                  ? ` · ${input.timeFrom ?? input.eveningTime ?? input.liturgyTime}`
+                  : ""}
+                . Справочные сведения отмечены в карточках храмов. В праздники
+                расписание может меняться.
+              </p>
+            </div>
+          )}
         {loading ? (
           <LoadingState label="Загрузка храмов" />
         ) : error ? (

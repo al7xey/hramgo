@@ -4,6 +4,7 @@ import {
   BookOpenText,
   ChevronDown,
   ExternalLink,
+  Flag,
   History,
   ShieldCheck,
   Navigation,
@@ -136,7 +137,7 @@ export default async function TemplePage({
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c")
         }}
       />
-      <section className="grid gap-6">
+      <section className="grid gap-4 md:gap-6">
         <BackToSearchButton />
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)]">
           <div className="order-2 lg:order-1">
@@ -154,7 +155,9 @@ export default async function TemplePage({
             </div>
 
             <TransitSummary transit={temple.transit} limit={3} />
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div
+              className={temple.websiteUrl ? "grid grid-cols-2 gap-2" : "grid"}
+            >
               <Button asChild>
                 <a
                   href={routeToYandexMaps(
@@ -166,7 +169,7 @@ export default async function TemplePage({
                   rel="noreferrer"
                 >
                   <Navigation className="size-5" aria-hidden />
-                  Построить маршрут
+                  Маршрут
                 </a>
               </Button>
               {temple.websiteUrl && (
@@ -179,26 +182,26 @@ export default async function TemplePage({
               )}
             </div>
             <NextServiceSummary entries={temple.scheduleEntries ?? []} />
-            <Button asChild variant="ghost" className="justify-start px-0">
-              <a
-                href={
-                  "mailto:" +
-                  env.SUPPORT_EMAIL +
-                  "?subject=" +
-                  encodeURIComponent("Ошибка в данных: " + temple.name) +
-                  "&body=" +
-                  encodeURIComponent(
-                    "Храм: " +
-                      temple.name +
-                      "\nСтраница: https://hramgo.ru/temples/" +
-                      temple.slug +
-                      "/\n\nЧто нужно исправить:\n"
-                  )
-                }
-              >
-                Сообщить об ошибке
-              </a>
-            </Button>
+            <a
+              className="flex min-h-11 w-fit items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              href={
+                "mailto:" +
+                env.SUPPORT_EMAIL +
+                "?subject=" +
+                encodeURIComponent("Ошибка в данных: " + temple.name) +
+                "&body=" +
+                encodeURIComponent(
+                  "Храм: " +
+                    temple.name +
+                    "\nСтраница: https://hramgo.ru/temples/" +
+                    temple.slug +
+                    "/\n\nЧто нужно исправить:\n"
+                )
+              }
+            >
+              <Flag className="size-4" aria-hidden />
+              Сообщить об ошибке
+            </a>
           </LiquidGlassCard>
         </div>
 
@@ -238,7 +241,7 @@ export default async function TemplePage({
           </DetailsCard>
 
           <DetailsCard
-            title="История, святыни и фото"
+            title="История и святыни"
             icon={<History className="size-5" aria-hidden />}
           >
             {templeDescription && (
@@ -269,7 +272,6 @@ export default async function TemplePage({
                 "Сведения о святынях и особенностях лучше уточнить на официальном сайте."
               }
             />
-            <LinkRow href={temple.websiteUrl} label="Подробнее на сайте" />
           </DetailsCard>
 
           <DetailsCard
@@ -346,15 +348,18 @@ function DetailsCard({
 }) {
   return (
     <details
-      className="details-panel glass rounded-glass p-4 md:p-6"
+      className="details-panel group/details glass rounded-glass p-4 md:p-6"
       open={defaultOpen}
     >
-      <summary className="flex cursor-pointer items-center justify-between gap-3">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action">
         <h2 className="flex items-center gap-3 text-lg font-semibold">
           <span className="text-primary">{icon}</span>
           {title}
         </h2>
-        <ChevronDown className="size-5 text-muted-foreground" aria-hidden />
+        <ChevronDown
+          className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none group-open/details:rotate-180"
+          aria-hidden
+        />
       </summary>
       <div className="mt-4 grid max-w-[880px] gap-4">{children}</div>
     </details>
@@ -407,33 +412,6 @@ function MetaLine({
   );
 }
 
-function LinkRow({
-  href,
-  label,
-  fullWidth = false
-}: {
-  href?: string | null;
-  label: string;
-  fullWidth?: boolean;
-}) {
-  if (!href) {
-    return null;
-  }
-
-  return (
-    <Button
-      asChild
-      variant="outline"
-      className={fullWidth ? "w-full" : "w-full sm:w-fit"}
-    >
-      <a href={href} target="_blank" rel="noreferrer">
-        <ExternalLink className="size-5" aria-hidden />
-        {label}
-      </a>
-    </Button>
-  );
-}
-
 const serviceOverviewKinds: TempleParishServiceView["kind"][] = [
   "sundaySchool",
   "youth",
@@ -464,12 +442,12 @@ function ParishServicesOverview({ temple }: { temple: TempleView }) {
           return (
             <details
               key={kind}
-              className="details-panel rounded-[22px] bg-muted/70 p-4"
+              className="details-panel group/parish rounded-[22px] bg-muted/70 p-4"
             >
-              <summary className="flex cursor-pointer items-center justify-between gap-3">
+              <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action">
                 <h3 className="font-semibold">{getParishServiceLabel(kind)}</h3>
                 <ChevronDown
-                  className="size-4 shrink-0 text-muted-foreground"
+                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none group-open/parish:rotate-180"
                   aria-hidden
                 />
               </summary>
