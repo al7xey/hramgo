@@ -35,7 +35,7 @@ export function TempleGallery({
     <figure className="min-w-0">
       <div
         ref={viewport}
-        className="relative flex aspect-[4/3] w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative flex aspect-[4/3] w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-3xl bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         role="region"
         aria-label={`Фотографии: ${name}`}
         tabIndex={safePhotos.length > 1 ? 0 : undefined}

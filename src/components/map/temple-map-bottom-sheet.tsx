@@ -31,7 +31,7 @@ export const TempleMapBottomSheet = memo(function TempleMapBottomSheet({
   return (
     <article
       aria-label="Выбранный храм"
-      className="pointer-events-auto relative grid gap-2 rounded-2xl border border-card-border bg-card p-2.5 shadow-lg shadow-primary/15"
+      className="pointer-events-auto relative grid gap-2 rounded-3xl border border-card-border bg-card p-2.5 shadow-lg shadow-primary/15"
     >
       {onClose && (
         <Button

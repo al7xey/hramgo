@@ -8,7 +8,6 @@ export default function NotFound() {
       aria-labelledby="not-found-title"
     >
       <div>
-        <p className="section-kicker">Ошибка 404</p>
         <h1 id="not-found-title" className="page-title">
           Страница не найдена
         </h1>

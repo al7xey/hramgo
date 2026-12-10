@@ -1,5 +1,12 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import { useSearchParams } from "next/navigation";
 import { Map, MapPinned } from "lucide-react";
 import { TempleSearchBar } from "./temple-search-bar";
@@ -17,10 +24,23 @@ import { searchTemples } from "@/features/temples/search";
 import { matchingServices, hasWorshipFilter } from "@/features/temples/worship";
 import { templeSearchSchema } from "@/features/temples/validation";
 import { filterableParishServiceKinds } from "@/features/temples/parish-services";
-import type { TempleView } from "@/features/temples/types";
-export function CatalogBrowser() {
-  const params = useSearchParams(),
-    key = params.toString();
+import type { TempleCardView, TempleView } from "@/features/temples/types";
+function CatalogQuery({ onChange }: { onChange: (value: string) => void }) {
+  const key = useSearchParams().toString();
+  useLayoutEffect(() => onChange(key), [key, onChange]);
+  return null;
+}
+
+export function CatalogBrowser({
+  initialTemples,
+  initialCount
+}: {
+  initialTemples: TempleCardView[];
+  initialCount: number;
+}) {
+  const [queryKey, setQueryKey] = useState<string | null>(null);
+  const key = queryKey ?? "";
+  const params = useMemo(() => new URLSearchParams(key), [key]);
   const [temples, setTemples] = useState<TempleView[]>([]);
   const [error, setError] = useState(false),
     [loading, setLoading] = useState(true);
@@ -84,6 +104,9 @@ export function CatalogBrowser() {
     () => searchTemples(temples, input),
     [temples, input]
   );
+  const showInitial = !key && temples.length === 0;
+  const visibleTemples = showInitial ? initialTemples : results;
+  const resultCount = showInitial ? initialCount : results.length;
   useEffect(() => {
     if (!loader.current || loading || limit >= results.length) return;
     const observer = new IntersectionObserver(
@@ -96,10 +119,16 @@ export function CatalogBrowser() {
     return () => observer.disconnect();
   }, [limit, loading, results.length]);
   return (
-    <div className="grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+    <div
+      id="catalog-first-paint"
+      data-search-ready={queryKey !== null ? "" : undefined}
+      className="grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]"
+    >
+      <Suspense fallback={null}>
+        <CatalogQuery onChange={setQueryKey} />
+      </Suspense>
       <aside className="grid min-w-0 gap-3 lg:sticky lg:top-20 lg:self-start">
         <div>
-          <p className="section-kicker">Каталог</p>
           <h1 className="page-title">Храмы Москвы</h1>
         </div>
         <TempleSearchBar
@@ -130,7 +159,7 @@ export function CatalogBrowser() {
         <ActiveFilters input={input} parameters={key} />
       </aside>
       <section
-        className="grid min-w-0 content-start gap-3 lg:gap-4"
+        className="catalog-results grid min-w-0 content-start gap-3 lg:gap-4"
         aria-label="Результаты поиска"
       >
         {hasWorshipFilter(input) &&
@@ -153,9 +182,9 @@ export function CatalogBrowser() {
               </p>
             </div>
           )}
-        {loading ? (
+        {loading && !showInitial ? (
           <LoadingState label="Загрузка храмов" />
-        ) : error ? (
+        ) : error && !showInitial ? (
           <>
             <EmptyState
               icon={MapPinned}
@@ -170,7 +199,7 @@ export function CatalogBrowser() {
               Повторить
             </Button>
           </>
-        ) : !results.length ? (
+        ) : !visibleTemples.length ? (
           <div className="grid gap-3">
             <EmptyState
               icon={MapPinned}
@@ -200,7 +229,7 @@ export function CatalogBrowser() {
           <>
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <p className="text-sm text-muted-foreground" aria-live="polite">
-                Найдено: {results.length}
+                Найдено: {resultCount}
                 {input.latitude != null && input.longitude != null
                   ? ` · до ${input.radiusKm ?? 5} км от точки поиска по прямой`
                   : " · по всей Москве"}
@@ -218,10 +247,11 @@ export function CatalogBrowser() {
               </Button>
             </div>
             <div className="grid gap-3 xl:grid-cols-2">
-              {results.slice(0, limit).map((temple) => (
+              {visibleTemples.slice(0, limit).map((temple, index) => (
                 <TempleCard
                   key={temple.id}
                   temple={temple}
+                  eager={index < 2}
                   returnTo={`/temples/?${key}`}
                   selected={params.get("temple") === temple.slug}
                   onOpen={() => saveListView(`/temples/?${key}`, limit)}
@@ -233,6 +263,21 @@ export function CatalogBrowser() {
                 />
               ))}
             </div>
+            {error && showInitial && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+              >
+                <p>Показаны первые храмы. Полный каталог не загрузился.</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setRetry((v) => v + 1)}
+                >
+                  Повторить
+                </Button>
+              </div>
+            )}
             {results.length > limit && (
               <div ref={loader} className="pb-2">
                 <Button
@@ -247,6 +292,14 @@ export function CatalogBrowser() {
           </>
         )}
       </section>
+      {queryKey === null && (
+        <p
+          className="catalog-initial-loading text-sm text-muted-foreground"
+          role="status"
+        >
+          Загрузка результатов…
+        </p>
+      )}
     </div>
   );
 }

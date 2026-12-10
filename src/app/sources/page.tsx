@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 export default function SourcesPage() {
   return (
-    <LegalPage title="Источники сведений" label="О каталоге">
+    <LegalPage title="Источники сведений">
       <h2>Сайты храмов и епархиальный справочник</h2>
       <p>
         Адреса, контакты и сведения о приходах поступают с официальных сайтов

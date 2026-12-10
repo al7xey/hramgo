@@ -90,7 +90,7 @@ export function TempleSchedule({
         </p>
       )}
 
-      <div className="rounded-2xl bg-muted px-4 pt-3 pb-3">
+      <div className="rounded-3xl bg-muted px-4 pt-3 pb-3">
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           В праздники и особые дни время может меняться. Перед поездкой сверьте
           расписание с источником или уточните его в приходе.

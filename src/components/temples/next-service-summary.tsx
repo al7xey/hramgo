@@ -15,7 +15,7 @@ export function NextServiceSummary({ entries }: { entries: ScheduleEntry[] }) {
   const next = now ? nextService(entries, now) : undefined;
 
   return (
-    <section className="rounded-2xl bg-primary-soft px-4 pt-4 sm:px-5">
+    <section className="rounded-3xl bg-primary-soft px-4 pt-4 sm:px-5">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-primary">
         <CalendarDays className="size-4 shrink-0" aria-hidden />
         Ближайшее богослужение

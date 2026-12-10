@@ -17,6 +17,9 @@ const siteDescription =
 
 const themeInitScript = `
 try {
+  if ((location.pathname === "/temples/" || location.pathname === "/temples") && location.search) {
+    document.documentElement.dataset.catalogFiltered = "";
+  }
   var theme = localStorage.getItem("hramgo-theme") || "light";
   var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   var isDark = theme === "dark" || (theme === "system" && prefersDark);

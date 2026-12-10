@@ -2,13 +2,17 @@
   --dock-padding: 7px;
   --dock-cell-width: calc((100% - 2 * var(--dock-padding)) / var(--dock-count));
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 0 calc(10px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
   display: grid;
   grid-template-columns: repeat(var(--dock-count), minmax(0, 1fr));
-  height: calc(64px + env(safe-area-inset-bottom, 0px));
-  padding: 6px var(--dock-padding) calc(5px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--card-border);
+  width: min(460px, calc(100% - 24px));
+  height: 62px;
+  margin-inline: auto;
+  padding: 5px var(--dock-padding);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  box-shadow: 0 6px 26px rgb(23 32 51 / 15%);
   background: var(--card);
   color: var(--muted-foreground);
   touch-action: pan-y;
@@ -21,9 +25,9 @@
 }
 .pill {
   position: absolute;
-  inset: 5px auto calc(5px + env(safe-area-inset-bottom, 0px)) 0;
+  inset: 5px auto 5px 0;
   width: var(--dock-cell-width);
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--primary-soft);
   pointer-events: none;
   transform: translateX(calc(var(--dock-padding) + 100% * var(--dock-index)));
@@ -36,7 +40,7 @@
   justify-items: center;
   align-content: center;
   gap: 2px;
-  border-radius: 14px;
+  border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.15;
