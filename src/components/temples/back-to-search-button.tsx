@@ -12,8 +12,10 @@ export function BackToSearchButton() {
     <Button
       type="button"
       variant="outline"
-      size="sm"
-      className="w-fit rounded-full px-4 dark:border-white/15 dark:bg-[#102233] dark:hover:bg-[#102233]"
+      size="icon"
+      aria-label="Вернуться к поиску"
+      title="Вернуться к поиску"
+      className="rounded-full transition-[background-color,border-color,scale] duration-200 motion-safe:active:scale-95 dark:border-white/15 dark:bg-[#102233] dark:hover:bg-[#173045]"
       onClick={() => {
         const back = new URLSearchParams(window.location.search).get(
           "returnTo"
@@ -23,11 +25,10 @@ export function BackToSearchButton() {
           return;
         }
 
-        router.push("/temples");
+        router.push("/temples/");
       }}
     >
-      <ArrowLeft className="size-4" aria-hidden />
-      Вернуться к поиску
+      <ArrowLeft className="size-5" aria-hidden />
     </Button>
   );
 }

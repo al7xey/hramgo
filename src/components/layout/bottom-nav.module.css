@@ -1,0 +1,93 @@
+/* The compact floating dock mirrors TopRepet1 while retaining HramGo's dark theme. */
+.dock {
+  --dock-padding: 5px;
+  --dock-cell-width: calc((100% - 2 * var(--dock-padding)) / var(--dock-count));
+  position: fixed;
+  inset: auto 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(var(--dock-count), minmax(0, 1fr));
+  width: min(400px, calc(100% - 32px));
+  height: 58px;
+  padding: var(--dock-padding);
+  margin-inline: auto;
+  border-radius: 999px;
+  background: #fff;
+  color: #242a34;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 7%);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pill {
+  position: absolute;
+  inset: var(--dock-padding) auto var(--dock-padding) 0;
+  width: var(--dock-cell-width);
+  border-radius: 999px;
+  background: #e9e9e9;
+  pointer-events: none;
+  transform: translateX(calc(var(--dock-padding) + 100% * var(--dock-index)));
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.7;
+}
+
+.tab[data-selected] svg,
+.tab:active svg {
+  stroke-width: 2.1;
+}
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+:global(.dark) .dock {
+  background: #102233;
+  color: #eef7ff;
+  box-shadow:
+    0 4px 18px rgb(0 0 0 / 32%),
+    inset 0 0 0 1px var(--card-border);
+}
+
+:global(.dark) .pill {
+  background: #2a435a;
+}
+:global(.dark) .tab:focus-visible {
+  outline-color: var(--primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dock {
+    transition:
+      scale 460ms cubic-bezier(0.22, 0.75, 0.3, 1),
+      box-shadow 350ms ease;
+  }
+  .dock[data-dragging],
+  .dock:has(.tab:active) {
+    scale: 1.012;
+    box-shadow: 0 5px 22px rgb(0 0 0 / 10%);
+  }
+  .tab svg {
+    transition: stroke-width 220ms ease;
+  }
+}
+
+@media (min-width: 768px) {
+  .dock {
+    display: none;
+  }
+}
