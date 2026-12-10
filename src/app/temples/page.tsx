@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { CatalogBrowser } from "@/components/temples/catalog-browser";
-import { listTemples, toTempleCardDto } from "@/features/temples/repository";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { toTempleCardDto } from "@/features/temples/repository";
+import { searchTemples } from "@/features/temples/search";
+import type { TempleView } from "@/features/temples/types";
 export const metadata: Metadata = {
   title: "Поиск храмов Москвы — храмы рядом с метро, МЦД, адреса и расписания",
   description:
@@ -47,8 +51,13 @@ export const metadata: Metadata = {
   }
 };
 
-export default async function TemplesPage() {
-  const catalog = await listTemples();
+export default function TemplesPage() {
+  // Read the immutable snapshot during static generation, before the streaming boundary.
+  const snapshot = readFileSync(
+    path.join(process.cwd(), "data/temples.json"),
+    "utf8"
+  );
+  const catalog = searchTemples(JSON.parse(snapshot) as TempleView[], {});
   return (
     <CatalogBrowser
       initialTemples={catalog.slice(0, 6).map(toTempleCardDto)}
