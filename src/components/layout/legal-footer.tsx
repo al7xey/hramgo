@@ -8,44 +8,27 @@ const links = [
 ];
 export function LegalFooter() {
   return (
-    <footer className="site-container pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom,0px)))] pt-8 text-sm text-muted-foreground md:pb-8">
-      <div className="grid grid-cols-2 items-start gap-4 border-t border-card-border pt-6 md:grid-cols-[1fr_auto]">
-        <div>
-          <p className="font-semibold text-foreground">HramGo</p>
-          <p className="mt-2 max-w-xs text-xs leading-5">
-            Храмы Москвы: адреса, богослужения и маршруты.
-          </p>
-          <p className="mt-2 text-xs">© {new Date().getFullYear()} HramGo</p>
-          <div className="mt-2 grid gap-1 text-xs">
+    <footer className="site-container pb-6 pt-2 text-sm text-muted-foreground md:pb-8">
+      <div className="grid gap-3 border-t border-card-border pt-5 md:grid-cols-[1fr_auto]">
+        <p className="self-center text-xs">
+          © {new Date().getFullYear()} HramGo
+        </p>
+        <nav className="flex flex-wrap gap-x-4" aria-label="О проекте">
+          {[
+            ...links,
+            { href: "/legal/privacy/", label: "Политика данных" },
+            { href: "/legal/terms/", label: "Условия" }
+          ].map(({ href, label }) => (
             <Link
-              href="/legal/privacy/"
-              className="inline-flex min-h-11 items-center hover:text-primary"
+              href={href}
+              key={href}
+              className="inline-flex min-h-11 items-center underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
             >
-              Политика данных
-            </Link>
-            <Link
-              href="/legal/terms/"
-              className="inline-flex min-h-11 items-center hover:text-primary"
-            >
-              Условия сайта
-            </Link>
-          </div>
-        </div>
-        <nav
-          aria-label="О проекте"
-          className="grid justify-items-end gap-1 text-right md:grid-cols-2 md:gap-x-6"
-        >
-          {links.map((link) => (
-            <Link
-              className="inline-flex min-h-11 items-center hover:text-primary"
-              key={link.href}
-              href={link.href}
-            >
-              {link.label}
+              {label}
             </Link>
           ))}
           <a
-            className="inline-flex min-h-11 items-center hover:text-primary"
+            className="inline-flex min-h-11 items-center underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline"
             href={
               "mailto:" +
               env.SUPPORT_EMAIL +

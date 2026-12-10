@@ -11,14 +11,14 @@ const navItems = [
 
 export function Header() {
   return (
-    <header className="relative inset-x-0 top-0 z-20 bg-background/94 backdrop-blur-xl md:fixed md:z-[1000]">
-      <div className="site-container flex h-16 items-center justify-between">
+    <header className="relative z-20 border-b border-card-border bg-card pt-[env(safe-area-inset-top,0px)] md:sticky md:top-0 md:z-[1000]">
+      <div className="site-container flex h-14 md:h-16 items-center justify-between">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-full font-semibold hover:no-underline active:scale-100"
+          className="flex items-center gap-2 rounded-lg font-bold"
           aria-label="HramGo"
         >
-          <span className="flex size-10 items-center justify-center rounded-[18px] bg-primary-soft text-primary">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
             <MapPin className="size-5" aria-hidden />
           </span>
           <span className="text-lg">HramGo</span>

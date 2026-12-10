@@ -1,18 +1,29 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { TempleSearchBar } from "@/components/temples/temple-search-bar";
+
 export default function NotFound() {
   return (
-    <section className="mx-auto grid max-w-xl gap-5 py-8">
-      <h1 className="text-2xl font-semibold">Страница не найдена</h1>
-      <p className="text-muted-foreground">
-        Ссылка могла измениться. Попробуйте найти храм по названию, улице или
+    <section
+      className="mx-auto grid min-h-[45svh] max-w-lg content-center gap-4 py-8"
+      aria-labelledby="not-found-title"
+    >
+      <div>
+        <p className="section-kicker">Ошибка 404</p>
+        <h1 id="not-found-title" className="page-title">
+          Страница не найдена
+        </h1>
+      </div>
+      <p className="leading-7 text-muted-foreground">
+        Ссылка могла измениться. Попробуйте найти храм по названию, адресу или
         станции метро.
       </p>
       <TempleSearchBar />
-      <Button asChild variant="outline">
-        <Link href="/temples/">Все храмы Москвы</Link>
-      </Button>
+      <Link
+        href="/temples/"
+        className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary underline underline-offset-4"
+      >
+        Все храмы Москвы
+      </Link>
     </section>
   );
 }

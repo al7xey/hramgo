@@ -12,7 +12,7 @@ export function NearbyButton({ compact = false }: { compact?: boolean }) {
       <Button
         variant={compact ? "ghost" : "outline"}
         size={compact ? "sm" : "md"}
-        className={compact ? "w-fit rounded-full px-3 text-primary" : undefined}
+        className={compact ? "w-fit px-3 text-primary" : undefined}
         disabled={busy}
         onClick={() => {
           setError("");

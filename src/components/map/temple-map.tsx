@@ -1,12 +1,11 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { LocateFixed } from "lucide-react";
+import Link from "next/link";
+import { LocateFixed, MapPinOff, Move } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { TempleMapBottomSheet } from "@/components/map/temple-map-bottom-sheet";
-import { LiquidGlassCard } from "@/components/ui/liquid-glass-card";
 import type { TempleMapView } from "@/features/temples/types";
 import { readMapView, saveMapView } from "@/features/temples/view-state";
 
@@ -62,7 +61,7 @@ const MOSCOW_CENTER: [number, number] = [55.751244, 37.618423];
 export type TempleMapProps = {
   temples: TempleMapView[];
   activeSlug?: string;
-  sidebarTop?: ReactNode;
+  listHref?: string;
   showPreview?: boolean;
   onSelect?: (slug: string | undefined) => void;
   viewKey?: string;
@@ -71,7 +70,7 @@ export type TempleMapProps = {
 export const TempleMap = memo(function TempleMap({
   temples,
   activeSlug,
-  sidebarTop,
+  listHref = "/temples/",
   showPreview = true,
   onSelect,
   viewKey
@@ -396,33 +395,39 @@ export const TempleMap = memo(function TempleMap({
     highlightedId.current = activeTemple?.id;
   }, [mapReady, activeTemple, pointsKey, points]);
 
-  return (
-    <div
-      className={`grid gap-4 ${sidebarTop ? "xl:grid-cols-[minmax(0,1fr)_360px]" : ""} xl:items-start`}
-    >
-      {sidebarTop ? <div className="xl:hidden">{sidebarTop}</div> : null}
+  const locationStatus =
+    locationError ||
+    (locating
+      ? "Определяем местоположение…"
+      : position
+        ? `Вы на карте · точность ≈ ${Math.ceil(position.accuracy)} м`
+        : "");
 
-      <LiquidGlassCard className="relative overflow-hidden p-2">
-        <div className="flex min-h-[104px] flex-wrap items-center gap-2 px-2 pb-2 md:min-h-[52px]">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!mapReady}
-            aria-pressed={Boolean(position) || locating}
-            onClick={toggleLocation}
-          >
-            <LocateFixed className="size-4" aria-hidden />
-            {locating
-              ? "Отменить определение"
-              : position
-                ? "Выключить геопозицию"
-                : "Включить геопозицию"}
-          </Button>
-          {mapReady && (
-            <button
+  return (
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-card-border bg-card">
+      {mapReady && (
+        <div className="px-2 pt-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
               type="button"
-              className="min-h-11 rounded-[18px] border border-card-border bg-background px-3 text-sm text-primary md:hidden"
+              variant="outline"
+              size="sm"
+              className="rounded-2xl"
+              aria-pressed={Boolean(position) || locating}
+              onClick={toggleLocation}
+            >
+              <LocateFixed className="size-4" aria-hidden />
+              {locating
+                ? "Отменить"
+                : position
+                  ? "Скрыть геопозицию"
+                  : "Моё местоположение"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-2xl md:hidden"
               aria-pressed={dragEnabled}
               onClick={() => {
                 if (dragEnabled) mapRef.current?.behaviors.disable("drag");
@@ -430,68 +435,70 @@ export const TempleMap = memo(function TempleMap({
                 setDragEnabled(!dragEnabled);
               }}
             >
-              {dragEnabled ? "Прокрутка страницы" : "Управлять картой"}
-            </button>
-          )}
-
-          <p className="text-xs text-muted-foreground" role="status">
-            {locationError ||
-              (locating
-                ? "Определяем местоположение…"
-                : position
-                  ? `Вы на карте · точность ≈ ${Math.ceil(position.accuracy)} м`
-                  : "")}
+              <Move className="size-4" aria-hidden />
+              {dragEnabled ? "Прокрутка страницы" : "Двигать карту"}
+            </Button>
+          </div>
+          <p
+            className={
+              locationStatus
+                ? "px-1 pt-1.5 text-xs leading-5 text-muted-foreground"
+                : "sr-only"
+            }
+            role="status"
+          >
+            {locationStatus}
           </p>
         </div>
+      )}
+      <div className={mapReady ? "relative mx-2 mb-2 mt-2" : "relative"}>
         <div
           ref={mapNodeRef}
           role="region"
           aria-label="Карта храмов Москвы"
-          className="h-[420px] w-full overflow-hidden rounded-[24px] bg-muted md:h-[520px] xl:h-[640px]"
+          aria-hidden={!mapReady}
+          className="h-[min(56svh,420px)] min-h-[300px] w-full overflow-hidden rounded-xl bg-muted md:h-[500px] xl:h-[540px]"
         />
         {!mapReady && (
           <div
-            className="absolute inset-2 grid place-content-center gap-3 rounded-[24px] bg-background/95 p-5 text-center"
+            className="absolute inset-0 grid place-items-center rounded-xl bg-muted p-5 text-center"
             role={mapError ? "alert" : "status"}
           >
-            <p>
-              {mapError
-                ? "Карта не загрузилась. Храмы можно выбрать в списке."
-                : "Загрузка карты…"}
-            </p>
-            {mapError && (
-              <>
-                <button
-                  className="min-h-11 rounded-[18px] bg-action px-4 text-white"
-                  onClick={() => setAttempt((v) => v + 1)}
-                >
-                  Повторить
-                </button>
-                <a
-                  className="underline"
-                  href={`/temples/${typeof window !== "undefined" ? window.location.search : ""}`}
-                >
-                  Смотреть списком
-                </a>
-              </>
+            {mapError ? (
+              <div className="grid max-w-xs justify-items-center gap-3">
+                <MapPinOff className="size-5 text-primary" aria-hidden />
+                <p className="font-semibold">Карта не загрузилась</p>
+                <p className="text-sm text-muted-foreground">
+                  Поиск работает. Найденные храмы доступны в списке.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-2xl"
+                    onClick={() => setAttempt((v) => v + 1)}
+                  >
+                    Повторить
+                  </Button>
+                  <Button asChild size="sm" className="rounded-2xl">
+                    <Link href={listHref}>Открыть список</Link>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Загрузка карты…</p>
             )}
           </div>
         )}
-        {showPreview && activeTemple ? (
-          <div className="mt-3 xl:absolute xl:inset-x-3 xl:bottom-3 xl:z-10 xl:mt-0 xl:max-w-[340px]">
+        {mapReady && showPreview && activeTemple && (
+          <div className="pointer-events-none absolute inset-x-2 bottom-7 z-10 sm:left-3 sm:right-auto sm:w-[min(360px,calc(100%-24px))]">
             <TempleMapBottomSheet
               temple={activeTemple}
               onClose={() => select(undefined)}
             />
           </div>
-        ) : null}
-      </LiquidGlassCard>
-
-      {sidebarTop && (
-        <div className="hidden gap-4 self-start xl:sticky xl:top-24 xl:grid">
-          {sidebarTop}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 });

@@ -55,7 +55,7 @@ export function SupportPaymentForm() {
     amountNumber <= supportConfig.MAX_SUPPORT_AMOUNT_RUB;
   return (
     <form
-      className="grid gap-4"
+      className="grid max-w-lg gap-4"
       onSubmit={async (event) => {
         event.preventDefault();
         if (
@@ -142,6 +142,7 @@ export function SupportPaymentForm() {
               key={value}
               type="button"
               variant={amountNumber === value ? "primary" : "outline"}
+              size="sm"
               aria-pressed={amountNumber === value}
               onClick={() => setAmount(String(value))}
             >
@@ -218,6 +219,8 @@ export function SupportPaymentForm() {
           <Button
             type="button"
             variant="outline"
+            size="sm"
+            className="w-fit"
             onClick={() => setRetry((value) => value + 1)}
           >
             Повторить проверку
@@ -226,8 +229,8 @@ export function SupportPaymentForm() {
       )}
       <Button
         type="submit"
-        size="lg"
-        className="w-full"
+        size="md"
+        className="w-fit"
         disabled={pending || health !== "enabled" || !consent || !validAmount}
       >
         <HeartHandshake className="size-5" aria-hidden />
