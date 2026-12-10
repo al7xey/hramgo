@@ -3,14 +3,16 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LocateFixed } from "lucide-react";
 import { Button } from "@/components/ui/button";
-export function NearbyButton() {
+export function NearbyButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
     <div className="grid gap-2">
       <Button
-        variant="outline"
+        variant={compact ? "ghost" : "outline"}
+        size={compact ? "sm" : "md"}
+        className={compact ? "w-fit rounded-full px-3 text-primary" : undefined}
         disabled={busy}
         onClick={() => {
           setError("");

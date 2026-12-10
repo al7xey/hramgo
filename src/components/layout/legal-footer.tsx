@@ -8,7 +8,7 @@ const links = [
 ];
 export function LegalFooter() {
   return (
-    <footer className="site-container pb-[max(7rem,calc(5.5rem+env(safe-area-inset-bottom,0px)))] pt-8 text-sm text-muted-foreground md:pb-8">
+    <footer className="site-container pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom,0px)))] pt-8 text-sm text-muted-foreground md:pb-8">
       <div className="grid grid-cols-2 items-start gap-4 border-t border-card-border pt-6 md:grid-cols-[1fr_auto]">
         <div>
           <p className="font-semibold text-foreground">HramGo</p>

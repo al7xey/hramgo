@@ -1,14 +1,14 @@
 /* The compact floating dock mirrors TopRepet1 while retaining HramGo's dark theme. */
 .dock {
-  --dock-padding: 5px;
+  --dock-padding: 4px;
   --dock-cell-width: calc((100% - 2 * var(--dock-padding)) / var(--dock-count));
   position: fixed;
-  inset: auto 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  inset: auto 0 calc(8px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
   display: grid;
   grid-template-columns: repeat(var(--dock-count), minmax(0, 1fr));
-  width: min(400px, calc(100% - 32px));
-  height: 58px;
+  width: min(228px, calc(100% - 32px));
+  height: 52px;
   padding: var(--dock-padding);
   margin-inline: auto;
   border-radius: 999px;
@@ -34,7 +34,7 @@
 .tab {
   position: relative;
   z-index: 1;
-  min-height: 48px;
+  min-height: 44px;
   display: grid;
   place-items: center;
   border-radius: 999px;
@@ -42,8 +42,8 @@
 }
 
 .tab svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   stroke-width: 1.7;
 }
 
