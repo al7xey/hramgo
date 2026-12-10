@@ -1,28 +1,29 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { LiquidGlassCard } from "@/components/ui/liquid-glass-card";
-
-export function LegalPage({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+export function LegalPage({
+  title,
+  description,
+  label = "О проекте",
+  children
+}: {
+  title: string;
+  description?: string;
+  label?: string;
+  children: ReactNode;
+}) {
   return (
-    <article className="mx-auto grid max-w-4xl gap-5">
-      <LiquidGlassCard className="p-5 md:p-7">
-        <p className="text-sm font-semibold text-primary">Правовая информация HramGo</p>
-        <h1 className="mt-2 text-2xl font-semibold md:text-4xl">{title}</h1>
-        {description ? <p className="mt-3 text-sm leading-6 text-muted-foreground">{description}</p> : null}
-      </LiquidGlassCard>
-      <LiquidGlassCard className="p-5 md:p-7">
-        <div className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-semibold prose-p:leading-7 prose-li:leading-7">
-          {children}
-        </div>
-      </LiquidGlassCard>
-      <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-        <Link href="/legal/privacy" className="hover:text-primary">
-          Политика ПДн
-        </Link>
-        <Link href="/legal/contacts" className="hover:text-primary">
-          Контакты
-        </Link>
+    <article className="mx-auto w-full max-w-[46rem] py-3 md:py-7">
+      <header className="border-b border-card-border pb-5 md:pb-7">
+        <p className="section-kicker">{label}</p>
+        <h1 className="page-title">{title}</h1>
+        {description && (
+          <p className="mt-3 max-w-[62ch] leading-7 text-muted-foreground">
+            {description}
+          </p>
+        )}
+      </header>
+      <div className="prose prose-slate mt-6 max-w-none break-words dark:prose-invert prose-headings:font-semibold prose-h2:mb-2 prose-h2:mt-7 prose-h2:text-xl prose-p:leading-7 prose-li:leading-7 prose-a:text-primary prose-a:underline-offset-4 [&>:first-child]:mt-0">
+        {children}
       </div>
     </article>
   );

@@ -130,7 +130,7 @@ export function WorshipFilters({
         type="button"
         variant={activeCount ? "secondary" : "outline"}
         size="sm"
-        className="relative size-[46px] rounded-full p-0 lg:w-full lg:gap-2 lg:px-3"
+        className="gap-2"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="worship-filter-panel"
@@ -140,11 +140,11 @@ export function WorshipFilters({
         onClick={openFilters}
       >
         <SlidersHorizontal className="size-[18px]" aria-hidden />
-        <span className="hidden lg:inline">Фильтры</span>
+        <span>Фильтры</span>
         {activeCount > 0 && (
           <span
             aria-hidden
-            className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-action text-[11px] text-white lg:static"
+            className="grid size-5 shrink-0 place-items-center rounded-full bg-action text-[11px] text-white"
           >
             {activeCount}
           </span>

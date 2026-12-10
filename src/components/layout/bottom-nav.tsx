@@ -6,6 +6,7 @@ import { Home, Map, Search } from "lucide-react";
 import {
   useCallback,
   useLayoutEffect,
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -257,12 +258,48 @@ export function BottomNav() {
       cell.link.click();
   }
 
+  const [keyboard, setKeyboard] = useState(false);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    let frame = 0;
+    function update() {
+      const field = document.activeElement;
+      const isField =
+        field instanceof HTMLElement &&
+        field.matches(
+          "input:not([type=checkbox]):not([type=radio]), textarea, [contenteditable=true]"
+        );
+      setKeyboard(
+        Boolean(
+          isField &&
+          viewport &&
+          viewport.scale === 1 &&
+          window.innerHeight - viewport.height > 100
+        )
+      );
+    }
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    }
+    viewport.addEventListener("resize", schedule);
+    document.addEventListener("focusin", schedule);
+    document.addEventListener("focusout", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", schedule);
+      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("focusout", schedule);
+    };
+  }, []);
   const shown = preview ?? active;
   return (
     <nav
       ref={bar}
       aria-label="Основная навигация"
       className={styles.dock}
+      data-keyboard={keyboard ? "" : undefined}
       data-dragging={preview !== null ? "" : undefined}
       style={
         {
@@ -305,6 +342,7 @@ export function BottomNav() {
           aria-label={label}
         >
           <Icon aria-hidden="true" />
+          <span>{label}</span>
         </ContextLink>
       ))}
     </nav>

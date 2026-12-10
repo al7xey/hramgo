@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { LiquidGlassCard } from "@/components/ui/liquid-glass-card";
+import Link from "next/link";
+import { MapPinOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { TempleMapProps } from "./temple-map";
 
@@ -10,7 +11,12 @@ export function LazyTempleMap(props: TempleMapProps) {
   const [Component, setComponent] =
     useState<ComponentType<TempleMapProps> | null>(null);
   const [error, setError] = useState(false);
+
   useEffect(() => {
+    if (!("IntersectionObserver" in window)) {
+      setVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -37,36 +43,34 @@ export function LazyTempleMap(props: TempleMapProps) {
       active = false;
     };
   }, [visible]);
+
   return (
-    <div ref={node}>
+    <div ref={node} className="min-w-0">
       {Component ? (
         <Component {...props} />
       ) : (
         <div
-          className={`grid gap-4 ${props.sidebarTop ? "xl:grid-cols-[minmax(0,1fr)_360px]" : ""} xl:items-start`}
+          className="grid h-[min(56svh,420px)] min-h-[300px] place-items-center rounded-2xl border border-card-border bg-muted p-5 text-center md:h-[500px]"
+          role={error ? "alert" : "status"}
         >
-          {props.sidebarTop && (
-            <div className="xl:hidden">{props.sidebarTop}</div>
-          )}
-          <LiquidGlassCard className="relative overflow-hidden p-2">
-            <div className="min-h-[104px] md:min-h-[52px]" aria-hidden />
-            <div
-              className="h-[420px] w-full rounded-[24px] bg-muted md:h-[520px] xl:h-[640px]"
-              role={error ? "alert" : "status"}
-              aria-label={error ? "Карта не загрузилась" : "Загрузка карты"}
-            >
-              {error && (
-                <div className="grid gap-3 p-5">
-                  <p>Не удалось загрузить карту. Поиск и список доступны.</p>
-                  <Button onClick={() => window.location.reload()}>
-                    Обновить страницу
-                  </Button>
-                </div>
-              )}
+          {error ? (
+            <div className="grid max-w-xs justify-items-center gap-3">
+              <MapPinOff className="size-5 text-primary" aria-hidden />
+              <p>Не удалось загрузить карту. Поиск и список доступны.</p>
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-2xl"
+                onClick={() => window.location.reload()}
+              >
+                Обновить страницу
+              </Button>
+              <Button asChild size="sm" variant="ghost" className="rounded-2xl">
+                <Link href={props.listHref ?? "/temples/"}>Открыть список</Link>
+              </Button>
             </div>
-          </LiquidGlassCard>
-          {props.sidebarTop && (
-            <div className="hidden xl:block">{props.sidebarTop}</div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Загрузка карты…</p>
           )}
         </div>
       )}

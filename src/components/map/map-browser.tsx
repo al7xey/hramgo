@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { List, MapPin, RotateCw, SearchX } from "lucide-react";
 import { loadCatalog } from "@/features/temples/client-catalog";
 import { searchTemples } from "@/features/temples/search";
 import type { TempleView } from "@/features/temples/types";
@@ -24,6 +25,7 @@ export function MapBrowser() {
   const queryParams = new URLSearchParams(params.toString());
   queryParams.delete("temple");
   const viewKey = queryParams.toString();
+  const listHref = "/temples/" + (viewKey ? "?" + viewKey : "");
   useEffect(() => {
     setLimit(18);
   }, [viewKey]);
@@ -48,18 +50,8 @@ export function MapBrowser() {
     };
   }, [retry]);
   const input = useMemo(
-    () =>
-      templeSearchSchema.parse(
-        Object.fromEntries(
-          [...new Set(params.keys())].map((key) => [
-            key,
-            params.getAll(key).length > 1
-              ? params.getAll(key)
-              : (params.get(key) ?? undefined)
-          ])
-        )
-      ),
-    [params]
+    () => templeSearchSchema.parse(readSearchParams(viewKey)),
+    [viewKey]
   );
   const results = useMemo(() => searchTemples(items, input), [items, input]);
   const temples = useMemo(
@@ -80,124 +72,168 @@ export function MapBrowser() {
     router.replace("/map/" + (next.size ? "?" + next : ""), { scroll: false });
   }
   function templeHref(slug: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(viewKey);
     next.set("temple", slug);
     return `/temples/${slug}/?returnTo=${encodeURIComponent(`/map/?${next}`)}`;
   }
+  const withoutCoordinates = results.length - temples.length;
+
   return (
-    <div className="grid gap-4">
-      <div>
-        <h1 className="page-title">Храмы на карте</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <div className="grid min-w-0 gap-4">
+      <header className="grid min-w-0 gap-3">
+        <div>
+          <p className="section-kicker">Карта</p>
+          <h1 className="page-title">Храмы на карте</h1>
+        </div>
+        <div className="grid w-full max-w-[44rem] min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <TempleSearchBar
+            key={viewKey}
+            action="/map/"
+            defaultValue={input.query}
+            parameters={viewKey}
+            toolbar
+          />
+          <Button asChild size="sm" variant="outline" className="w-fit">
+            <Link href={listHref}>
+              <List className="size-4" aria-hidden />
+              Смотреть списком
+            </Link>
+          </Button>
+        </div>
+        <p role="status" className="text-sm leading-5 text-muted-foreground">
           {loading
             ? "Загрузка храмов…"
-            : `${temples.length} на карте${results.length > temples.length ? ` · ${results.length - temples.length} без координат — доступны в списке` : ""}`}
+            : error
+              ? "Каталог пока недоступен"
+              : `На карте: ${temples.length}${withoutCoordinates ? ` · Без координат: ${withoutCoordinates}` : ""}`}
+          {!loading &&
+          !error &&
+          input.latitude != null &&
+          input.longitude != null
+            ? ` · Радиус ${input.radiusKm ?? 5} км`
+            : ""}
         </p>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {input.latitude != null && input.longitude != null
-          ? `До ${input.radiusKm ?? 5} км от точки поиска по прямой`
-          : "По всей Москве"}
-      </p>
-      <ActiveFilters
-        input={input}
-        parameters={params.toString()}
-        basePath="/map/"
-      />
+        <ActiveFilters input={input} parameters={viewKey} basePath="/map/" />
+      </header>
+
       {error ? (
-        <div role="alert" className="grid gap-3">
-          <p>Не удалось загрузить храмы.</p>
-          <Button onClick={() => setRetry((value) => value + 1)}>
+        <div
+          role="alert"
+          className="grid justify-items-start gap-3 rounded-2xl border border-card-border bg-card p-5"
+        >
+          <p>Не удалось загрузить храмы. Попробуйте ещё раз.</p>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-2xl"
+            onClick={() => setRetry((value) => value + 1)}
+          >
+            <RotateCw className="size-4" aria-hidden />
             Повторить
           </Button>
         </div>
       ) : loading ? (
-        <p role="status">Загрузка данных…</p>
-      ) : (
-        <LazyTempleMap
-          temples={temples}
-          activeSlug={activeSlug}
-          onSelect={select}
-          viewKey={viewKey}
-          sidebarTop={
-            <div className="grid gap-3">
-              <TempleSearchBar
-                key={viewKey}
-                action="/map/"
-                defaultValue={input.query}
-                parameters={params.toString()}
-                compact
-              />
-              {!temples.length ? (
-                <p role="status">
-                  На карте нет совпадений. У части храмов уточняются координаты.{" "}
-                  <Link
-                    href={`/temples/?${params}`}
-                    className="text-primary underline"
-                  >
-                    Смотреть списком
-                  </Link>
-                </p>
-              ) : (
-                <section
-                  className="hidden max-h-[520px] gap-3 overflow-y-auto xl:grid"
-                  aria-label="Храмы на карте"
-                >
-                  {ordered.slice(0, limit).map((t) => (
-                    <article
-                      key={t.id}
-                      className={`rounded-[20px] border bg-background p-3 ${t.slug === activeSlug ? "border-primary ring-1 ring-primary" : "border-card-border"}`}
-                    >
-                      <h2>
-                        <button
-                          type="button"
-                          className="min-h-11 w-full text-left text-base font-semibold leading-6"
-                          aria-pressed={t.slug === activeSlug}
-                          aria-label={`Показать на карте: ${t.name}`}
-                          onClick={() => select(t.slug)}
-                        >
-                          {t.name}
-                        </button>
-                      </h2>
-                      <p className="mt-1 text-sm leading-5 text-muted-foreground">
-                        {t.address}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-x-3">
-                        <Link
-                          className="inline-flex min-h-11 items-center text-sm text-primary underline"
-                          href={templeHref(t.slug)}
-                        >
-                          О храме
-                        </Link>
-                        <a
-                          className="inline-flex min-h-11 items-center text-sm text-primary underline"
-                          href={routeToYandexMaps(
-                            t.address,
-                            t.latitude,
-                            t.longitude
-                          )}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Построить маршрут
-                        </a>
-                      </div>
-                    </article>
-                  ))}
-                  {ordered.length > limit && (
-                    <Button
-                      variant="outline"
-                      onClick={() => setLimit((value) => value + 18)}
-                    >
-                      Показать ещё
-                    </Button>
-                  )}
-                </section>
-              )}
-            </div>
-          }
+        <div
+          aria-busy="true"
+          aria-hidden="true"
+          className="h-[min(56svh,420px)] min-h-[300px] rounded-2xl border border-card-border bg-muted md:h-[500px]"
         />
+      ) : !temples.length ? (
+        <section className="grid justify-items-start gap-3 rounded-2xl border border-card-border bg-card p-5">
+          <SearchX className="size-5 text-primary" aria-hidden />
+          <h2 className="text-lg font-semibold">Храмы на карте не найдены</h2>
+          <p className="text-sm text-muted-foreground">
+            {withoutCoordinates
+              ? "У найденных храмов пока нет координат. Их можно открыть в списке."
+              : "Попробуйте изменить запрос или сбросить фильтры."}
+          </p>
+          {withoutCoordinates ? (
+            <Button asChild size="sm" variant="outline" className="rounded-2xl">
+              <Link href={listHref}>Открыть найденные храмы</Link>
+            </Button>
+          ) : viewKey ? (
+            <Button asChild size="sm" variant="outline" className="rounded-2xl">
+              <Link href="/map/">Сбросить поиск</Link>
+            </Button>
+          ) : null}
+        </section>
+      ) : (
+        <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
+          <LazyTempleMap
+            temples={temples}
+            activeSlug={activeSlug}
+            onSelect={select}
+            viewKey={viewKey}
+            listHref={listHref}
+          />
+          <section
+            aria-label="Храмы на карте списком"
+            className="hidden max-h-[600px] min-w-0 gap-2 overflow-y-auto rounded-2xl border border-card-border bg-card p-3 xl:grid"
+          >
+            <h2 className="px-2 pt-1 text-sm font-semibold">Найденные храмы</h2>
+            {ordered.slice(0, limit).map((t) => (
+              <article
+                key={t.id}
+                className={`min-w-0 rounded-2xl border px-3 py-1.5 ${t.slug === activeSlug ? "border-primary/40 bg-primary-soft" : "border-card-border bg-background"}`}
+              >
+                <h3>
+                  <button
+                    type="button"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-xl text-left text-sm font-semibold leading-5 text-primary"
+                    aria-pressed={t.slug === activeSlug}
+                    aria-label={`Показать на карте: ${t.name}`}
+                    onClick={() => select(t.slug)}
+                  >
+                    <MapPin className="size-4 shrink-0" aria-hidden />
+                    <span className="min-w-0 break-words">{t.name}</span>
+                  </button>
+                </h3>
+                {t.address && (
+                  <p className="line-clamp-2 text-sm leading-5 text-muted-foreground">
+                    {t.address}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-x-3">
+                  <Link
+                    className="inline-flex min-h-11 items-center text-sm text-primary underline"
+                    href={templeHref(t.slug)}
+                  >
+                    О храме
+                  </Link>
+                  <a
+                    className="inline-flex min-h-11 items-center text-sm text-primary underline"
+                    href={routeToYandexMaps(t.address, t.latitude, t.longitude)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Маршрут
+                  </a>
+                </div>
+              </article>
+            ))}
+            {ordered.length > limit && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-2xl"
+                onClick={() => setLimit((value) => value + 18)}
+              >
+                Показать ещё
+              </Button>
+            )}
+          </section>
+        </div>
       )}
     </div>
+  );
+}
+
+function readSearchParams(value: string) {
+  const params = new URLSearchParams(value);
+  return Object.fromEntries(
+    [...new Set(params.keys())].map((key) => {
+      const values = params.getAll(key);
+      return [key, values.length > 1 ? values : values[0]];
+    })
   );
 }

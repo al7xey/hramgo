@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { MapPinned } from "lucide-react";
+import { Map, MapPinned } from "lucide-react";
 import { TempleSearchBar } from "./temple-search-bar";
 import { WorshipFilters } from "./worship-filters";
 import { NearbyButton } from "./nearby-button";
@@ -77,6 +77,9 @@ export function CatalogBrowser() {
       return () => cancelAnimationFrame(frame);
     }
   }, [key, loading, limit]);
+  const mapParams = new URLSearchParams(key);
+  mapParams.delete("temple");
+  const mapHref = "/map/" + (mapParams.size ? "?" + mapParams : "");
   const results = useMemo(
     () => searchTemples(temples, input),
     [temples, input]
@@ -93,16 +96,18 @@ export function CatalogBrowser() {
     return () => observer.disconnect();
   }, [limit, loading, results.length]);
   return (
-    <div className="grid gap-3 lg:gap-5 lg:grid-cols-[320px_1fr]">
-      <aside className="grid min-w-0 gap-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
-        <h1 className="page-title mb-1">Поиск храмов Москвы</h1>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 lg:grid-cols-1">
-          <TempleSearchBar
-            key={input.query ?? ""}
-            defaultValue={input.query}
-            parameters={key}
-            toolbar
-          />
+    <div className="grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+      <aside className="grid min-w-0 gap-3 lg:sticky lg:top-20 lg:self-start">
+        <div>
+          <p className="section-kicker">Каталог</p>
+          <h1 className="page-title">Храмы Москвы</h1>
+        </div>
+        <TempleSearchBar
+          key={input.query ?? ""}
+          defaultValue={input.query}
+          parameters={key}
+        />
+        <div className="flex min-w-0 flex-wrap items-start gap-2">
           <WorshipFilters
             key={"filters:" + key}
             input={input}
@@ -120,8 +125,8 @@ export function CatalogBrowser() {
                 : []
             }
           />
+          <NearbyButton compact />
         </div>
-        <NearbyButton compact />
         <ActiveFilters input={input} parameters={key} />
       </aside>
       <section
@@ -157,7 +162,13 @@ export function CatalogBrowser() {
               title="Не удалось загрузить храмы"
               description="Попробуйте загрузить каталог ещё раз."
             />
-            <Button onClick={() => setRetry((v) => v + 1)}>Повторить</Button>
+            <Button
+              className="w-fit"
+              size="sm"
+              onClick={() => setRetry((v) => v + 1)}
+            >
+              Повторить
+            </Button>
           </>
         ) : !results.length ? (
           <div className="grid gap-3">
@@ -166,26 +177,47 @@ export function CatalogBrowser() {
               title="Храмы не найдены"
               description="Попробуйте снять фильтры или изменить запрос. Отсутствие подтверждённых данных не означает, что богослужений нет."
             />
-            <Button asChild variant="outline">
-              <Link
-                href={`/temples/?${new URLSearchParams(input.query ? { query: input.query } : {})}`}
-              >
-                Снять фильтры
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/temples/">Все храмы</Link>
-            </Button>
+            {getActiveFilters(input, key).length > 0 ? (
+              <Button asChild size="sm" variant="outline" className="w-fit">
+                <Link
+                  href={
+                    "/temples/" +
+                    (input.query
+                      ? "?" + new URLSearchParams({ query: input.query })
+                      : "")
+                  }
+                >
+                  Снять фильтры
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild size="sm" variant="outline" className="w-fit">
+                <Link href="/temples/">Все храмы</Link>
+              </Button>
+            )}
           </div>
         ) : (
           <>
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              Найдено: {results.length}
-              {input.latitude != null && input.longitude != null
-                ? ` · до ${input.radiusKm ?? 5} км от точки поиска по прямой`
-                : " · по всей Москве"}
-            </p>
-            <div className="grid gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <p className="text-sm text-muted-foreground" aria-live="polite">
+                Найдено: {results.length}
+                {input.latitude != null && input.longitude != null
+                  ? ` · до ${input.radiusKm ?? 5} км от точки поиска по прямой`
+                  : " · по всей Москве"}
+              </p>
+              <Button
+                asChild
+                size="sm"
+                variant="ghost"
+                className="text-primary"
+              >
+                <Link href={mapHref}>
+                  <Map className="size-4" aria-hidden />
+                  На карте
+                </Link>
+              </Button>
+            </div>
+            <div className="grid gap-3 xl:grid-cols-2">
               {results.slice(0, limit).map((temple) => (
                 <TempleCard
                   key={temple.id}

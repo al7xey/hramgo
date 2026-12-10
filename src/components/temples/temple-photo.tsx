@@ -11,13 +11,15 @@ export function TemplePhoto({
   alt,
   className,
   imageClassName,
-  priority = false
+  priority = false,
+  decorative = false
 }: {
   src?: string | null;
   alt: string;
   className?: string;
   imageClassName?: string;
   priority?: boolean;
+  decorative?: boolean;
 }) {
   const preferredSrc = useMemo(
     () => getHigherQualityImageUrl(src, priority),
@@ -51,6 +53,13 @@ export function TemplePhoto({
             setFailed(true);
           }}
         />
+      ) : decorative ? (
+        <div
+          className="grid h-full w-full place-items-center text-primary"
+          aria-hidden
+        >
+          <Church className="size-6" />
+        </div>
       ) : (
         <div
           role="img"

@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: "HramGo",
   title: {
-    default: "Поиск храмов Москвы — храмы рядом с метро, МЦД, адреса и расписания | HramGo",
+    default:
+      "Поиск храмов Москвы — храмы рядом с метро, МЦД, адреса и расписания | HramGo",
     template: "%s | HramGo"
   },
   description: siteDescription,
@@ -60,7 +61,9 @@ export const metadata: Metadata = {
       { url: "/icon-192.png", type: "image/png", sizes: "192x192" }
     ],
     shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
-    apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }]
+    apple: [
+      { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }
+    ]
   },
   robots: {
     index: true,
@@ -74,17 +77,26 @@ export const metadata: Metadata = {
     }
   },
   openGraph: {
-    title: "Поиск храмов Москвы — храмы рядом с метро, МЦД, адреса и расписания | HramGo",
+    title:
+      "Поиск храмов Москвы — храмы рядом с метро, МЦД, адреса и расписания | HramGo",
     description: siteDescription,
     url: siteUrl,
     siteName: "HramGo",
     locale: "ru_RU",
     type: "website",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "HramGo — поиск храмов Москвы" }]
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "HramGo — поиск храмов Москвы"
+      }
+    ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Поиск храмов Москвы — храмы рядом с метро, МЦД, адреса и расписания | HramGo",
+    title:
+      "Поиск храмов Москвы — храмы рядом с метро, МЦД, адреса и расписания | HramGo",
     description: siteDescription,
     images: ["/twitter-image"]
   },
@@ -100,13 +112,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
     { media: "(prefers-color-scheme: dark)", color: "#081522" }
   ]
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children
+}: Readonly<{ children: React.ReactNode }>) {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -137,7 +152,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ru" suppressHydrationWarning>
       <body className={`${montserrat.variable} font-sans antialiased`}>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

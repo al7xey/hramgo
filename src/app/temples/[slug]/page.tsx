@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  BookOpenText,
   ChevronDown,
   ExternalLink,
   Flag,
-  History,
-  ShieldCheck,
+  MapPin,
   Navigation,
-  UsersRound
+  Phone
 } from "lucide-react";
 import { notFound } from "next/navigation";
 
@@ -18,13 +16,9 @@ import { BackToSearchButton } from "@/components/temples/back-to-search-button";
 import { TempleGallery } from "@/components/temples/temple-gallery";
 import { TransitSummary } from "@/components/temples/transit-chip";
 import { Button } from "@/components/ui/button";
-import { LiquidGlassCard } from "@/components/ui/liquid-glass-card";
 import { getParishServiceLabel } from "@/features/temples/parish-services";
 import { getTempleBySlug, readCatalog } from "@/features/temples/repository";
-import type {
-  TempleParishServiceView,
-  TempleView
-} from "@/features/temples/types";
+import type { TempleView } from "@/features/temples/types";
 import { formatDate, routeToYandexMaps } from "@/lib/utils";
 import { env } from "@/lib/env";
 import { NextServiceSummary } from "@/components/temples/next-service-summary";
@@ -125,243 +119,336 @@ export default async function TemplePage({
     notFound();
   }
 
-  const templeDescription = getTempleDescription(temple);
   const structuredData = getTempleStructuredData(temple);
   const displayAddress = formatTempleAddress(temple.address);
+  const mapAvailable = temple.latitude != null && temple.longitude != null;
+  const routeAvailable = mapAvailable || Boolean(temple.address?.trim());
+  const hasPhotos = temple.photos.length > 0;
+  const description = temple.description?.trim();
+  const history = temple.historySummary?.trim();
+  const phoneNumbers = splitContacts(temple.phone);
+  const emailAddresses = splitContacts(temple.email);
+  const primaryPhone = phoneNumbers
+    .map(phoneHref)
+    .find((href): href is string => href != null);
+  const hasContacts =
+    phoneNumbers.length > 0 ||
+    emailAddresses.length > 0 ||
+    temple.socialLinks.length > 0;
+  const details = [
+    { label: "Район", value: temple.district },
+    { label: "Тип объекта", value: temple.objectType },
+    { label: "Благочиние", value: temple.deanery },
+    { label: "Викариатство", value: temple.vicariate },
+    {
+      label: "Дата проверки",
+      value: temple.lastVerifiedAt ? formatDate(temple.lastVerifiedAt) : null
+    }
+  ].filter((line) => line.value?.trim());
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-6">
+    <article className="mx-auto max-w-5xl">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c")
         }}
       />
-      <section className="grid gap-4 md:gap-6">
+
+      <div className="mb-4 sm:mb-5">
         <BackToSearchButton />
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)]">
-          <div className="order-2 lg:order-1">
-            <TempleGallery photos={temple.photos} name={temple.name} />
+      </div>
+      <div
+        className={
+          hasPhotos
+            ? "grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"
+            : "max-w-3xl"
+        }
+      >
+        <header className="grid gap-5">
+          <div className="grid gap-3">
+            <h1 className="text-[clamp(1.7rem,5vw,2.7rem)] leading-[1.13] font-semibold tracking-tight text-balance [overflow-wrap:anywhere]">
+              {temple.name}
+            </h1>
+            {displayAddress && (
+              <p className="flex items-start gap-2 text-sm leading-6 text-muted-foreground sm:text-base">
+                <MapPin
+                  className="mt-1 size-4 shrink-0 text-primary"
+                  aria-hidden
+                />
+                {displayAddress}
+              </p>
+            )}
+            <TransitSummary transit={temple.transit} limit={3} />
           </div>
 
-          <LiquidGlassCard className="order-1 grid content-start gap-4 p-4 md:p-6 lg:order-2">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h1 className="page-title">{temple.name}</h1>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                  {displayAddress}
-                </p>
-              </div>
-            </div>
-
-            <TransitSummary transit={temple.transit} limit={3} />
+          {(routeAvailable || temple.websiteUrl || primaryPhone) && (
             <div
-              className={temple.websiteUrl ? "grid grid-cols-2 gap-2" : "grid"}
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Действия"
             >
-              <Button asChild>
-                <a
-                  href={routeToYandexMaps(
-                    temple.address,
-                    temple.latitude,
-                    temple.longitude
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
+              {routeAvailable && (
+                <Button
+                  asChild
+                  size="sm"
+                  className="grow rounded-xl shadow-none sm:grow-0"
                 >
-                  <Navigation className="size-5" aria-hidden />
-                  Маршрут
-                </a>
-              </Button>
+                  <a
+                    href={routeToYandexMaps(
+                      temple.address,
+                      temple.latitude,
+                      temple.longitude
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Navigation className="size-4" aria-hidden />
+                    Маршрут
+                  </a>
+                </Button>
+              )}
               {temple.websiteUrl && (
-                <Button asChild variant="outline">
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                  className="grow rounded-xl sm:grow-0"
+                >
                   <a href={temple.websiteUrl} target="_blank" rel="noreferrer">
-                    <ExternalLink className="size-5" aria-hidden />
+                    <ExternalLink className="size-4" aria-hidden />
                     Сайт храма
                   </a>
                 </Button>
               )}
-            </div>
-            <NextServiceSummary entries={temple.scheduleEntries ?? []} />
-            <a
-              className="flex min-h-11 w-fit items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-              href={
-                "mailto:" +
-                env.SUPPORT_EMAIL +
-                "?subject=" +
-                encodeURIComponent("Ошибка в данных: " + temple.name) +
-                "&body=" +
-                encodeURIComponent(
-                  "Храм: " +
-                    temple.name +
-                    "\nСтраница: https://hramgo.ru/temples/" +
-                    temple.slug +
-                    "/\n\nЧто нужно исправить:\n"
-                )
-              }
-            >
-              <Flag className="size-4" aria-hidden />
-              Сообщить об ошибке
-            </a>
-          </LiquidGlassCard>
-        </div>
-
-        <div className="grid gap-3">
-          <DetailsCard
-            title="Расписание богослужений"
-            defaultOpen
-            icon={<BookOpenText className="size-5" aria-hidden />}
-          >
-            <TempleSchedule temple={temple} />
-          </DetailsCard>
-
-          <DetailsCard
-            title="Социальные сети и контакты"
-            icon={<ExternalLink className="size-5" aria-hidden />}
-          >
-            <div className="grid gap-2 sm:grid-cols-2">
-              <MetaLine label="Телефон" value={temple.phone} contact="phone" />
-              <MetaLine label="Email" value={temple.email} contact="email" />
-            </div>
-            {temple.socialLinks.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {temple.socialLinks.map((link, index) => (
-                  <a
-                    key={`${link.type}-${link.label}-${link.url}-${index}`}
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[18px] border border-transparent bg-primary-soft px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
-                  >
-                    <ExternalLink className="size-4" aria-hidden />
-                    {link.label}
+              {primaryPhone && (
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                  className="grow rounded-xl sm:grow-0"
+                >
+                  <a href={primaryPhone}>
+                    <Phone className="size-4" aria-hidden />
+                    Позвонить
                   </a>
-                ))}
-              </div>
-            )}
-          </DetailsCard>
+                </Button>
+              )}
+            </div>
+          )}
 
-          <DetailsCard
-            title="История и святыни"
-            icon={<History className="size-5" aria-hidden />}
-          >
-            {templeDescription && (
-              <InfoBlock title="О храме" text={templeDescription} />
-            )}
-            {temple.descriptionSourceUrl && (
-              <a
-                href={temple.descriptionSourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-primary underline"
-              >
-                Источник сведений о храме
-              </a>
-            )}
-            <InfoBlock
-              title="История"
-              text={
-                temple.historySummary ??
-                temple.description ??
-                "История храма пока не добавлена."
-              }
-            />
-            <InfoBlock
-              title="Святыни и особенности"
-              text={
-                temple.shrines ??
-                "Сведения о святынях и особенностях лучше уточнить на официальном сайте."
-              }
-            />
-          </DetailsCard>
+          <NextServiceSummary entries={temple.scheduleEntries ?? []} />
+        </header>
 
-          <DetailsCard
-            title="Духовенство"
-            icon={<UsersRound className="size-5" aria-hidden />}
+        {hasPhotos && (
+          <TempleGallery photos={temple.photos} name={temple.name} />
+        )}
+      </div>
+
+      <div className="mt-8 space-y-8 md:mt-12 md:space-y-10">
+        <section
+          id="schedule"
+          aria-labelledby="temple-schedule-title"
+          className="scroll-mt-24 border-t border-card-border pt-5 md:pt-7"
+        >
+          <h2 id="temple-schedule-title" className="section-title mb-4">
+            Расписание богослужений
+          </h2>
+          <TempleSchedule temple={temple} />
+        </section>
+
+        {hasContacts && (
+          <section
+            aria-labelledby="temple-contacts-title"
+            className="border-t border-card-border pt-5 md:pt-7"
           >
-            {temple.clergy.length > 0 ? (
-              <div className="grid gap-2">
-                {temple.clergy.map((person) => (
-                  <div
-                    key={`${person.name}-${person.role}`}
-                    className="rounded-[20px] bg-muted p-4"
+            <h2 id="temple-contacts-title" className="section-title mb-2">
+              Контакты
+            </h2>
+            <div className="flex flex-wrap gap-x-5 gap-y-1">
+              {phoneNumbers.map((phone) => {
+                const href = phoneHref(phone);
+                return href ? (
+                  <a key={phone} className={detailLinkClass} href={href}>
+                    {phone}
+                  </a>
+                ) : (
+                  <span
+                    key={phone}
+                    className="inline-flex min-h-11 items-center text-sm text-muted-foreground"
                   >
-                    <p className="font-semibold">{person.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {[person.rank, person.role].filter(Boolean).join(" · ")}
-                    </p>
-                    {person.details && (
-                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        {person.details}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm leading-6 text-muted-foreground">
-                Информация о духовенстве пока не добавлена.
-              </p>
-            )}
-          </DetailsCard>
+                    {phone}
+                  </span>
+                );
+              })}
+              {emailAddresses.map((email) => (
+                <a
+                  key={email}
+                  className={detailLinkClass}
+                  href={`mailto:${email}`}
+                >
+                  {email}
+                </a>
+              ))}
+              {temple.socialLinks.map((link, index) => (
+                <a
+                  key={`${link.type}-${link.label}-${link.url}-${index}`}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={detailLinkClass}
+                >
+                  {link.label}
+                  <ExternalLink className="size-4 shrink-0" aria-hidden />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {mapAvailable && (
+          <section
+            aria-labelledby="temple-map-title"
+            className="border-t border-card-border pt-5 md:pt-7"
+          >
+            <h2 id="temple-map-title" className="section-title mb-4">
+              Как добраться
+            </h2>
+            <LazyTempleMap
+              temples={[temple]}
+              activeSlug={temple.slug}
+              showPreview={false}
+            />
+          </section>
+        )}
+
+        <div className="divide-y divide-card-border border-y border-card-border">
+          {(description ||
+            history ||
+            temple.shrines ||
+            temple.descriptionSourceUrl) && (
+            <DetailSection title="О храме">
+              {description && (
+                <p className="text-sm leading-7 text-muted-foreground">
+                  {description}
+                </p>
+              )}
+              {history && history !== description && (
+                <InfoBlock title="История" text={history} />
+              )}
+              {temple.shrines && (
+                <InfoBlock
+                  title="Святыни и особенности"
+                  text={temple.shrines}
+                />
+              )}
+              {temple.descriptionSourceUrl && (
+                <a
+                  href={temple.descriptionSourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={detailLinkClass}
+                >
+                  Источник сведений о храме
+                </a>
+              )}
+            </DetailSection>
+          )}
+
+          {(temple.clergy.length > 0 || temple.rectorName) && (
+            <DetailSection title="Духовенство">
+              {temple.clergy.length ? (
+                <ul className="divide-y divide-card-border">
+                  {temple.clergy.map((person, index) => (
+                    <li
+                      key={`${person.name}-${person.role}-${index}`}
+                      className="py-2 first:pt-0 last:pb-0"
+                    >
+                      <p className="font-semibold">{person.name}</p>
+                      {(person.rank || person.role) && (
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {[person.rank, person.role]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      )}
+                      {person.details && (
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                          {person.details}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <InfoBlock title="Настоятель" text={temple.rectorName ?? ""} />
+              )}
+            </DetailSection>
+          )}
 
           <ParishServicesOverview temple={temple} />
 
-          <DetailsCard
-            title="Служебная информация"
-            icon={<ShieldCheck className="size-5" aria-hidden />}
-          >
-            <div className="grid gap-2 sm:grid-cols-2">
-              <MetaLine label="Район" value={temple.district} />
-              <MetaLine label="Тип объекта" value={temple.objectType} />
-              <MetaLine label="Благочиние" value={temple.deanery} />
-              <MetaLine label="Викариатство" value={temple.vicariate} />
-              <MetaLine
-                label="Дата проверки"
-                value={formatDate(temple.lastVerifiedAt)}
-              />
-            </div>
-          </DetailsCard>
+          {details.length > 0 && (
+            <DetailSection title="Сведения о храме">
+              <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {details.map((line) => (
+                  <div key={line.label}>
+                    <dt className="text-xs text-muted-foreground">
+                      {line.label}
+                    </dt>
+                    <dd className="mt-1 text-sm font-medium">{line.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </DetailSection>
+          )}
         </div>
-      </section>
-      <section className="grid gap-3">
-        <h2 className="section-title">Как добраться</h2>
-        <LazyTempleMap
-          temples={[temple]}
-          activeSlug={temple.slug}
-          showPreview={false}
-        />
-      </section>
-    </div>
+
+        <a
+          className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-primary"
+          href={
+            "mailto:" +
+            env.SUPPORT_EMAIL +
+            "?subject=" +
+            encodeURIComponent("Ошибка в данных: " + temple.name) +
+            "&body=" +
+            encodeURIComponent(
+              "Храм: " +
+                temple.name +
+                "\nСтраница: https://hramgo.ru/temples/" +
+                temple.slug +
+                "/\n\nЧто нужно исправить:\n"
+            )
+          }
+        >
+          <Flag className="size-4 shrink-0" aria-hidden />
+          Сообщить об ошибке в карточке
+        </a>
+      </div>
+    </article>
   );
 }
 
-function DetailsCard({
+const detailLinkClass =
+  "inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-md text-sm font-medium text-primary underline decoration-primary/35 underline-offset-4 [overflow-wrap:anywhere] hover:decoration-primary";
+
+function DetailSection({
   title,
-  icon,
-  children,
-  defaultOpen = false
+  children
 }: {
   title: string;
-  icon: ReactNode;
   children: ReactNode;
-  defaultOpen?: boolean;
 }) {
   return (
-    <details
-      className="details-panel group/details glass rounded-glass p-4 md:p-6"
-      open={defaultOpen}
-    >
-      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action">
-        <h2 className="flex items-center gap-3 text-lg font-semibold">
-          <span className="text-primary">{icon}</span>
-          {title}
-        </h2>
+    <details className="details-panel group/detail">
+      <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-sm py-2">
+        <h2 className="text-base font-semibold md:text-lg">{title}</h2>
         <ChevronDown
-          className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none group-open/details:rotate-180"
+          className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none group-open/detail:rotate-180"
           aria-hidden
         />
       </summary>
-      <div className="mt-4 grid max-w-[880px] gap-4">{children}</div>
+      <div className="grid max-w-3xl gap-3 pb-5 pt-1">{children}</div>
     </details>
   );
 }
@@ -375,100 +462,75 @@ function InfoBlock({ title, text }: { title: string; text: string }) {
   );
 }
 
-function MetaLine({
-  label,
-  value,
-  contact
-}: {
-  label: string;
-  value?: string | null;
-  contact?: "phone" | "email";
-}) {
-  return (
-    <div className="rounded-[20px] bg-muted p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-        {label}
-      </p>
-      {value && contact ? (
-        <div className="mt-1 grid gap-1 text-sm font-medium">
-          {value.split(/[,;]/).map((item, i) => (
-            <a
-              key={i}
-              className="inline-flex min-h-11 items-center break-all text-action underline"
-              href={
-                contact === "phone"
-                  ? `tel:${item.replace(/[^+\d]/g, "")}`
-                  : `mailto:${item.trim()}`
-              }
-            >
-              {item.trim()}
-            </a>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-1 text-sm font-medium">{value ?? "не указано"}</p>
-      )}
-    </div>
-  );
+function splitContacts(value?: string | null) {
+  return [
+    ...new Set(
+      (value ?? "")
+        .split(/[,;]/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+    )
+  ];
 }
 
-const serviceOverviewKinds: TempleParishServiceView["kind"][] = [
-  "sundaySchool",
-  "youth",
-  "social",
-  "meetings"
-];
+function phoneHref(phone: string) {
+  const number = phone.replace(/[^+\d]/g, "");
+  return /\d/.test(number) ? `tel:${number}` : null;
+}
 
 function ParishServicesOverview({ temple }: { temple: TempleView }) {
-  return (
-    <DetailsCard
-      title="При храме"
-      icon={<BookOpenText className="size-5" aria-hidden />}
-    >
-      <div className="grid gap-3 md:grid-cols-2">
-        {serviceOverviewKinds.map((kind) => {
-          const service = temple.parishServices.find(
-            (item) => item.kind === kind
-          );
-          const description =
-            kind === "sundaySchool"
-              ? temple.sundaySchoolDescription || service?.description
-              : service?.description;
-          const sourceUrl =
-            kind === "sundaySchool"
-              ? temple.sundaySchoolSourceUrl || service?.sourceUrl
-              : service?.sourceUrl;
+  const services = temple.parishServices.map((service) => ({
+    ...service,
+    description:
+      service.kind === "sundaySchool"
+        ? temple.sundaySchoolDescription || service.description
+        : service.description,
+    sourceUrl:
+      service.kind === "sundaySchool"
+        ? temple.sundaySchoolSourceUrl || service.sourceUrl
+        : service.sourceUrl
+  }));
+  if (
+    !services.some((service) => service.kind === "sundaySchool") &&
+    (temple.sundaySchoolDescription || temple.sundaySchoolSourceUrl)
+  ) {
+    services.unshift({
+      id: "sunday-school",
+      kind: "sundaySchool",
+      title: getParishServiceLabel("sundaySchool"),
+      description: temple.sundaySchoolDescription ?? "",
+      sourceUrl: temple.sundaySchoolSourceUrl
+    });
+  }
+  if (!services.length) return null;
 
-          return (
-            <details
-              key={kind}
-              className="details-panel group/parish rounded-[22px] bg-muted/70 p-4"
-            >
-              <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action">
-                <h3 className="font-semibold">{getParishServiceLabel(kind)}</h3>
-                <ChevronDown
-                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none group-open/parish:rotate-180"
-                  aria-hidden
-                />
-              </summary>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                {description || "Информация уточняется."}
+  return (
+    <DetailSection title="При храме">
+      <ul className="divide-y divide-card-border">
+        {services.map((service) => (
+          <li key={service.id} className="py-3 first:pt-0 last:pb-0">
+            <h3 className="text-sm font-semibold">
+              {service.title || getParishServiceLabel(service.kind)}
+            </h3>
+            {service.description && (
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                {service.description}
               </p>
-              {sourceUrl && (
-                <a
-                  href={sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-flex text-sm font-medium text-action underline"
-                >
-                  Источник
-                </a>
-              )}
-            </details>
-          );
-        })}
-      </div>
-    </DetailsCard>
+            )}
+            {service.sourceUrl && (
+              <a
+                href={service.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={detailLinkClass}
+              >
+                Источник
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </DetailSection>
   );
 }
 

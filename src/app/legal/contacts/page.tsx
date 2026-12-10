@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 
 export default function LegalContactsPage() {
   return (
-    <LegalPage title="Контакты и реквизиты" description="Публичные сведения для обращений по работе справочника храмов.">
+    <LegalPage
+      title="Контакты и реквизиты"
+      description="Публичные сведения для обращений по работе справочника храмов."
+    >
       <h2>Владелец проекта</h2>
       <p>ФИО: {env.LEGAL_FULL_NAME}</p>
       <p>ИНН: {env.LEGAL_INN}</p>
@@ -20,14 +23,19 @@ export default function LegalContactsPage() {
       {env.LEGAL_ADDRESS ? <p>Адрес: {env.LEGAL_ADDRESS}</p> : null}
 
       <h2>Обращения</h2>
-      <p>E-mail для обращений: {env.SUPPORT_EMAIL}</p>
+      <p>
+        E-mail для обращений:{" "}
+        <a href={"mailto:" + env.SUPPORT_EMAIL}>{env.SUPPORT_EMAIL}</a>
+      </p>
       {env.SUPPORT_PHONE ? <p>Телефон: {env.SUPPORT_PHONE}</p> : null}
       <p>Рабочие часы для обработки обращений не указаны владельцем проекта.</p>
 
       <h2>Ссылки</h2>
       <ul>
         <li>
-          <Link href="/legal/privacy">Политика обработки персональных данных</Link>
+          <Link href="/legal/privacy">
+            Политика обработки персональных данных
+          </Link>
         </li>
       </ul>
     </LegalPage>

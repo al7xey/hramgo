@@ -1,9 +1,14 @@
 import Link from "next/link";
 import { memo } from "react";
-import { ExternalLink, Navigation, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Church,
+  ExternalLink,
+  Navigation,
+  X
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { LiquidGlassCard } from "@/components/ui/liquid-glass-card";
 import { TemplePhoto } from "@/components/temples/temple-photo";
 import { TransitSummary } from "@/components/temples/transit-chip";
 import type { TempleMapView } from "@/features/temples/types";
@@ -24,53 +29,66 @@ export const TempleMapBottomSheet = memo(function TempleMapBottomSheet({
   const displayAddress = formatMapAddress(temple.address);
 
   return (
-    <LiquidGlassCard className="relative p-2.5">
-      {onClose ? (
-        <button
+    <article
+      aria-label="Выбранный храм"
+      className="pointer-events-auto relative grid gap-2 rounded-2xl border border-card-border bg-card p-2.5 shadow-lg shadow-primary/15"
+    >
+      {onClose && (
+        <Button
           type="button"
+          size="icon"
+          variant="ghost"
           onClick={onClose}
-          className="absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-full bg-background/90 text-muted-foreground shadow-sm transition-colors hover:text-foreground"
+          className="absolute right-1 top-1 rounded-xl"
           aria-label="Закрыть карточку"
         >
           <X className="size-4" aria-hidden />
-        </button>
-      ) : null}
-      <div className="grid grid-cols-[72px_1fr] gap-3 pr-11">
-        <TemplePhoto
-          src={temple.photoUrl}
-          alt={temple.name}
-          className="aspect-square rounded-[16px]"
-        />
+        </Button>
+      )}
+      <div className="flex min-h-12 items-start gap-2.5 pr-10">
+        {temple.photoUrl ? (
+          <TemplePhoto
+            src={temple.photoUrl}
+            alt={temple.name}
+            className="size-12 shrink-0 rounded-xl"
+          />
+        ) : (
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+            <Church className="size-5" aria-hidden />
+          </span>
+        )}
         <div className="min-w-0">
-          <h2 className="break-words text-base font-semibold leading-6">
+          <h2
+            className="line-clamp-2 text-sm font-semibold leading-5"
+            title={temple.name}
+          >
             {temple.name}
           </h2>
-          <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">
-            {displayAddress}
-          </p>
+          {displayAddress && (
+            <p
+              className="mt-0.5 truncate text-xs leading-4 text-muted-foreground"
+              title={displayAddress}
+            >
+              {displayAddress}
+            </p>
+          )}
         </div>
       </div>
-      <div className="mt-2">
-        <TransitSummary transit={temple.transit} limit={1} />
-      </div>
-      {temple.websiteUrl ? (
-        <a
-          href={temple.websiteUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary"
-        >
-          Официальный сайт
-          <ExternalLink className="size-4" aria-hidden />
-        </a>
-      ) : null}
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Button asChild size="sm">
+      {temple.transit.length > 0 && (
+        <TransitSummary transit={temple.transit} limit={1} compact singleLine />
+      )}
+      <div className="flex min-w-0 gap-1.5">
+        <Button asChild size="sm" className="min-w-0 flex-1 rounded-xl px-2">
           <Link href={templeHref}>
-            <ExternalLink className="size-4" aria-hidden />О храме
+            О храме <ArrowUpRight className="size-4 shrink-0" aria-hidden />
           </Link>
         </Button>
-        <Button asChild variant="outline" size="sm">
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="min-w-0 flex-1 rounded-xl px-2"
+        >
           <a
             href={routeToYandexMaps(
               temple.address,
@@ -80,12 +98,30 @@ export const TempleMapBottomSheet = memo(function TempleMapBottomSheet({
             target="_blank"
             rel="noreferrer"
           >
-            <Navigation className="size-4" aria-hidden />
-            Построить маршрут
+            <Navigation className="size-4 shrink-0" aria-hidden />
+            Маршрут
           </a>
         </Button>
+        {temple.websiteUrl && (
+          <Button
+            asChild
+            variant="outline"
+            size="icon"
+            className="shrink-0 rounded-xl"
+          >
+            <a
+              href={temple.websiteUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Официальный сайт"
+              title="Официальный сайт"
+            >
+              <ExternalLink className="size-4" aria-hidden />
+            </a>
+          </Button>
+        )}
       </div>
-    </LiquidGlassCard>
+    </article>
   );
 });
 

@@ -54,8 +54,11 @@ export function PaymentStatus({ hosted = false }: { hosted?: boolean }) {
   if (!requestId) return null;
   if (hosted)
     return (
-      <LiquidGlassCard className="grid gap-3 p-5" role="status">
-        <h2 className="text-xl font-semibold">Платёж по прежней форме</h2>
+      <LiquidGlassCard
+        className="grid gap-2 rounded-xl border border-card-border bg-muted px-4 py-3"
+        role="status"
+      >
+        <h2 className="text-base font-semibold">Платёж по прежней форме</h2>
         <p className="text-sm leading-6 text-muted-foreground">
           Проверьте статус в ЮKassa или обратитесь в поддержку. Не платите
           повторно, пока не узнали статус предыдущей операции.
@@ -69,12 +72,12 @@ export function PaymentStatus({ hosted = false }: { hosted?: boolean }) {
   const canceled = result?.status === "canceled";
   return (
     <LiquidGlassCard
-      className="grid gap-3 p-5"
+      className="grid gap-2 rounded-xl border border-card-border bg-muted px-4 py-3"
       role="status"
       aria-live="polite"
       aria-busy={busy}
     >
-      <h2 className="text-xl font-semibold">
+      <h2 className="text-base font-semibold">
         {busy
           ? "Проверяем оплату"
           : paid
@@ -97,6 +100,8 @@ export function PaymentStatus({ hosted = false }: { hosted?: boolean }) {
         <Button
           type="button"
           variant="outline"
+          size="sm"
+          className="w-fit"
           disabled={busy}
           onClick={() => setRetry((value) => value + 1)}
         >
